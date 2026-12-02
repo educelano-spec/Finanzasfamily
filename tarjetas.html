@@ -217,7 +217,10 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
 
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
-  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <button class="btn-sm" style="flex:none;padding:8px 14px;font-size:13px;" onclick="exportJSON()" title="Descargar respaldo con todos los datos cargados">⬇️ Descargar JSON</button>
+    <button class="btn-sm" style="flex:none;padding:8px 14px;font-size:13px;" onclick="document.getElementById('import-file').click()" title="Restaurar datos desde un respaldo JSON">⬆️ Importar JSON</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
     <button class="btn-sm pay-btn" style="flex:none;padding:8px 18px;font-size:13px;" onclick="openPayModal()">💳 Registrar Pagos</button>
   </div>
   <div class="summary-bar" id="summary-bar"></div>
@@ -482,6 +485,67 @@ function pushToFirebase() {
 const save = () => pushToFirebase();
 const saveBudget = () => pushToFirebase();
 const saveStrat = () => pushToFirebase();
+
+// ════════════════════════════════════════
+// EXPORT / IMPORT JSON
+// ════════════════════════════════════════
+function exportJSON() {
+  const payload = {
+    app: 'credit-control',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    budget, strategy,
+    planDePago: ppAmounts,
+    cards
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `credit-control_${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast('⬇️ Respaldo descargado');
+}
+
+function importJSON(input) {
+  const file = input.files && input.files[0];
+  input.value = ''; // permite volver a elegir el mismo archivo
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    let data;
+    try { data = JSON.parse(e.target.result); }
+    catch(err) { toast('⚠️ El archivo no es un JSON válido'); return; }
+    // Acepta el formato exportado o un array de tarjetas suelto
+    const inCards = Array.isArray(data) ? data : data.cards;
+    if(!Array.isArray(inCards) || !inCards.length) { toast('⚠️ El JSON no tiene tarjetas'); return; }
+    const bad = inCards.find(c => !c || typeof c.name!=='string' || isNaN(Number(c.limit)) || isNaN(Number(c.debt)));
+    if(bad) { toast('⚠️ Hay tarjetas sin nombre, límite o deuda válidos'); return; }
+    const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('es-PY') : 'fecha desconocida';
+    if(!confirm(`Importar ${inCards.length} tarjeta(s) del respaldo (${when})?\n\nEsto REEMPLAZA los datos actuales para todos los usuarios sincronizados. Te recomendamos descargar un respaldo antes.`)) return;
+    cards = inCards.map(c => ({
+      name: c.name.trim(), rate: Number(c.rate)||0, limit: Number(c.limit), debt: Number(c.debt),
+      currency: c.currency||'PYG', color: c.color||null,
+      closeDay: c.closeDay||null, dueDay: c.dueDay||null, minPay: Number(c.minPay)||null,
+      gastos: Array.isArray(c.gastos) ? c.gastos.filter(g=>g&&g.name).map(g=>({name:String(g.name), amount:Number(g.amount)||0})) : []
+    }));
+    if(!Array.isArray(data)) {
+      if(data.budget !== undefined) budget = Number(data.budget)||0;
+      if(data.strategy && SNAMES[data.strategy]) strategy = data.strategy;
+      if(data.planDePago && typeof data.planDePago==='object') ppAmounts = {...data.planDePago};
+    }
+    const bi = document.getElementById('budget-input'); if(bi) bi.value = budget ? fmtInput(budget) : '';
+    save();
+    renderDashboard();
+    const activePage = document.querySelector('.page.active')?.id;
+    if(activePage && activePage!=='page-dashboard') showPage(activePage.replace('page-',''), document.querySelector('.tab.active'));
+    toast(`✅ ${cards.length} tarjetas importadas`);
+  };
+  reader.readAsText(file);
+}
 
 // ════════════════════════════════════════
 // CONNECTION STATUS
