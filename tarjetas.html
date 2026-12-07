@@ -4,418 +4,337 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Credit Control</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f2f4f8; --surface:#fff; --surface2:#eef0f5; --border:#dde1ea;
   --accent:#2563eb; --danger:#dc2626; --success:#16a34a; --warn:#d97706;
-  --text:#111827; --muted:#6b7280; --card-w:330px;
+  --text:#111827; --muted:#6b7280;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:14px;}
-
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;gap:16px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);}
-header h1{font-family:'Bebas Neue';font-size:26px;letter-spacing:3px;color:var(--text);}
-.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap;}
-.tab{padding:6px 14px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans';font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;position:relative;}
+.mono{font-family:'JetBrains Mono',monospace;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:14px;min-height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);flex-wrap:wrap;}
+header h1{font-family:'Bebas Neue';font-size:26px;letter-spacing:3px;}
+.conn{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block;}
+.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap;padding:6px 0;}
+.tab{padding:6px 13px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans';font-size:13px;font-weight:500;cursor:pointer;position:relative;}
 .tab.active{background:var(--text);color:#fff;}
 .tab:hover:not(.active){background:var(--surface2);color:var(--text);}
-.alert-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:1px solid #fff;display:none;}
-
-.page{display:none;padding:22px 28px;max-width:1600px;margin:0 auto;}
+.dot{position:absolute;top:3px;right:3px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:1px solid #fff;display:none;}
+.page{display:none;padding:20px 24px;max-width:1500px;margin:0 auto;}
 .page.active{display:block;}
-
-/* SUMMARY */
-.summary-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:20px;}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;}
-.stat-card .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px;}
-.stat-card .val{font-family:'JetBrains Mono';font-size:17px;font-weight:600;letter-spacing:-.3px;}
-.stat-card .sub{font-size:10px;color:var(--muted);margin-top:2px;}
-.red{color:var(--danger);}.green{color:var(--success);}.yellow{color:var(--warn);}.blue{color:var(--accent);}
-
-/* CARDS */
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:14px;}
-.tc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .15s;}
-.tc-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);}
-.card-header{padding:11px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
-.card-header .cname{font-family:'Bebas Neue';font-size:16px;letter-spacing:.4px;}
-.card-header .crate{font-family:'JetBrains Mono';font-size:10px;font-weight:600;background:var(--surface2);padding:2px 7px;border-radius:20px;color:var(--warn);}
-.card-body{padding:11px 15px;}
-.kv{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
-.kv .k{color:var(--muted);font-size:12px;}
-.kv .v{font-family:'JetBrains Mono';font-size:12px;}
-.prog-wrap{margin:8px 0 5px;}
-.prog-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px;}
-.prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
-.prog-fill{height:100%;border-radius:3px;}
-.gastos-list{margin-top:7px;padding-top:7px;border-top:1px solid var(--border);}
-.gi{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
-.dates-row{margin-top:7px;padding-top:7px;border-top:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap;}
-.dbadge{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface2);color:var(--muted);}
-.dbadge.dr{background:#fef2f2;color:var(--danger);font-weight:600;}
-.dbadge.dy{background:#fffbeb;color:var(--warn);font-weight:600;}
-.card-actions{display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);}
-.btn-sm{flex:1;padding:5px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans';transition:all .15s;}
-.btn-sm:hover{background:var(--surface2);color:var(--text);border-color:var(--text);}
-.btn-sm.pay-btn{background:#eff6ff;border-color:#bfdbfe;color:var(--accent);font-weight:600;}
-.btn-sm.pay-btn:hover{background:#dbeafe;border-color:var(--accent);}
-.add-card-btn{background:var(--surface);border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:40px;cursor:pointer;color:var(--muted);transition:all .2s;font-size:13px;min-height:180px;}
-.add-card-btn:hover{border-color:var(--accent);color:var(--accent);}
-.add-card-btn .plus{font-size:32px;line-height:1;}
-
-/* MODAL */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
-.modal-overlay.open{display:flex;}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:540px;max-width:96vw;max-height:92vh;overflow-y:auto;padding:24px;animation:slideUp .2s ease;}
-@keyframes slideUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.modal h2{font-family:'Bebas Neue';font-size:22px;letter-spacing:1px;margin-bottom:16px;}
-.fg{margin-bottom:11px;}
-.fg label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;font-weight:500;}
-.fg input,.fg select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 11px;font-family:'DM Sans';font-size:14px;}
-.fg input:focus,.fg select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
-.msec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--border);}
-.mactions{display:flex;gap:10px;margin-top:16px;}
-.btn-p{flex:1;padding:10px;background:var(--text);color:#fff;border:none;border-radius:7px;font-family:'DM Sans';font-weight:600;font-size:14px;cursor:pointer;transition:opacity .15s;}
-.btn-p:hover{opacity:.85;}
-.btn-c{padding:10px 18px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:7px;font-family:'DM Sans';font-size:14px;cursor:pointer;}
-.btn-c:hover{color:var(--text);border-color:var(--text);}
-.gml{margin-top:5px;}
-.gmi{display:flex;gap:7px;align-items:center;margin-bottom:5px;}
-.gmi input{flex:1;}
-.gmi .rm{background:none;border:none;color:var(--danger);cursor:pointer;font-size:18px;line-height:1;padding:0;}
-.btn-link{background:none;border:none;color:var(--accent);font-family:'DM Sans';font-size:12px;cursor:pointer;text-decoration:underline;padding:3px 0;}
-
-/* PAY MODAL */
-.pay-card-row{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
-.pay-card-name{font-weight:600;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
-.pay-card-info{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap;}
-.pay-input-row{display:flex;align-items:center;gap:8px;}
-.pay-input-row label{font-size:11px;color:var(--muted);white-space:nowrap;}
-.pay-input-row input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;font-family:'JetBrains Mono';font-size:13px;}
-.pay-input-row input:focus{outline:none;border-color:var(--accent);}
-.pay-min-warn{font-size:10px;color:var(--danger);margin-top:4px;}
-.pay-total-bar{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
-.pay-total-bar .ptl{font-size:12px;color:var(--muted);}
-.pay-total-bar .ptv{font-family:'JetBrains Mono';font-size:16px;font-weight:700;}
-.btn-pay-confirm{width:100%;padding:12px;background:var(--success);color:#fff;border:none;border-radius:8px;font-family:'DM Sans';font-weight:700;font-size:15px;cursor:pointer;transition:opacity .15s;margin-top:8px;}
-.btn-pay-confirm:hover{opacity:.88;}
-
-/* SECTION TITLE */
-.section-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:1.5px;margin-bottom:14px;}
-
-/* STRATEGY */
-.budget-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px 18px;margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
-.budget-panel .fg{margin:0;flex:1;min-width:160px;}
-.strat-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:16px;}
-.sc-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px;cursor:pointer;transition:border-color .15s;}
-.sc-card:hover{border-color:var(--accent);}
-.sc-card.best{border-color:var(--success);background:#f0fdf4;}
-.sc-name{font-weight:600;font-size:12px;margin-bottom:4px;}
-.sc-int{font-family:'JetBrains Mono';font-size:13px;color:var(--danger);}
-.sc-mo{font-size:11px;color:var(--muted);margin-top:2px;}
-.sc-best{font-size:10px;color:var(--success);font-weight:700;margin-top:4px;}
-.strat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;}
-.strat-tab{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans';font-size:12px;cursor:pointer;transition:all .15s;}
-.strat-tab.active{background:var(--text);color:#fff;border-color:var(--text);font-weight:600;}
-.strat-tab:hover:not(.active){border-color:var(--muted);color:var(--text);}
-.strat-desc{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:13px;color:#1e40af;margin-bottom:13px;line-height:1.6;}
-.strat-desc strong{color:#1d4ed8;}
-.note-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:13px;line-height:1.6;}
-
-/* TABLE */
-.plan-table-wrap{overflow-x:auto;}
-table.ptable{width:100%;border-collapse:collapse;}
-table.ptable th{background:var(--surface2);color:var(--muted);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 11px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
-table.ptable td{padding:8px 11px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono';font-size:11px;white-space:nowrap;}
-table.ptable tr:hover td{background:var(--surface2);}
-table.ptable td.nc{font-family:'DM Sans';font-size:13px;font-weight:500;color:var(--text);}
-.bdg{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-family:'DM Sans';font-weight:600;}
-.bg{background:#dcfce7;color:#15803d;}.by{background:#fef9c3;color:#a16207;}.br{background:#fee2e2;color:#b91c1c;}
-.info-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:9px;flex-wrap:wrap;}
-
-/* SIMULATOR */
-.sim-layout{display:grid;grid-template-columns:310px 1fr;gap:18px;}
-@media(max-width:900px){.sim-layout{grid-template-columns:1fr;}}
-.sim-ctrl{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:17px;}
-.sim-ctrl h3{font-family:'Bebas Neue';font-size:17px;letter-spacing:.5px;margin-bottom:13px;}
-.sl-row{margin-bottom:13px;}
-.sl-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
-.sl-val{font-family:'JetBrains Mono';font-size:14px;color:var(--text);font-weight:600;text-transform:none;letter-spacing:0;}
-input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
-.sug-box{border-radius:8px;padding:12px;margin-top:13px;font-size:12px;line-height:1.6;}
-.sug-box.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
-.sug-box.warn{background:#fff7ed;border:1px solid #fed7aa;color:#92400e;}
-.sug-box h4{font-weight:700;margin-bottom:5px;font-size:12px;}
-.sim-tbl-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px;}
-.sim-tbl-box table{width:100%;border-collapse:collapse;}
-.sim-tbl-box th{background:var(--surface2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 11px;text-align:left;border-bottom:1px solid var(--border);}
-.sim-tbl-box td{padding:8px 11px;border-bottom:1px solid var(--border);font-size:12px;}
-.sim-tbl-box td:not(:first-child){font-family:'JetBrains Mono';font-size:11px;}
-.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;}
-.chart-box h4{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px;}
-.chart-bars{display:flex;align-items:flex-end;gap:2px;height:100px;}
-.bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%;}
-.bf{width:100%;border-radius:3px 3px 0 0;min-height:2px;}
-.bl{font-size:8px;color:var(--muted);white-space:nowrap;}
-
-/* PROJECTION */
-.proj-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:16px;}
-.proj-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center;}
-.proj-card .pval{font-family:'JetBrains Mono';font-size:18px;font-weight:600;margin-bottom:3px;}
-.proj-card .plbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
-.tl-row{display:flex;margin-bottom:3px;align-items:center;}
-.tl-lbl{min-width:155px;font-size:11px;color:var(--muted);padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;}
-.tl-bars{flex:1;display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--border);}
-.tl-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.8);overflow:hidden;}
-
-/* ALERTS */
-.al-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;border-left:3px solid var(--border);}
-.al-item.urgent{border-left-color:var(--danger);}
-.al-item.warning{border-left-color:var(--warn);}
-.al-item.ok{border-left-color:var(--success);}
-.al-icon{font-size:20px;flex-shrink:0;}
-.al-title{font-weight:600;font-size:13px;margin-bottom:2px;}
-.al-sub{font-size:12px;color:var(--muted);}
-
-/* MISC */
-.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0;}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;border-radius:8px;padding:10px 18px;font-size:13px;z-index:300;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;}
+.section-title{font-family:'Bebas Neue';font-size:21px;letter-spacing:1.4px;margin-bottom:12px;}
+.sub-title{font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;margin:18px 0 8px;}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.spacer{flex:1;}
+.red{color:var(--danger);}.green{color:var(--success);}.yellow{color:var(--warn);}.blue{color:var(--accent);}.muted{color:var(--muted);}
+.small{font-size:11px;}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.stat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px;}
+.stat .v{font-family:'JetBrains Mono';font-size:17px;font-weight:600;}
+.stat .s{font-size:10.5px;color:var(--muted);margin-top:2px;}
+.btn{padding:7px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans';font-size:13px;cursor:pointer;}
+.btn:hover{border-color:var(--text);}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text);}
+.btn.blue{background:#eff6ff;border-color:#bfdbfe;color:var(--accent);font-weight:600;}
+.btn.green{background:var(--success);border-color:var(--success);color:#fff;font-weight:700;}
+.btn.sm{padding:5px 9px;font-size:11.5px;}
+input,select{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 10px;font-family:'DM Sans';font-size:13.5px;}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+input.num{font-family:'JetBrains Mono';text-align:right;}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.fg label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
+.fg .hint{font-size:10.5px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.note{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#92400e;margin-bottom:12px;line-height:1.55;}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#1e40af;margin-bottom:12px;line-height:1.55;}
+.okbox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#166534;margin-bottom:12px;line-height:1.55;}
+.bad{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#991b1b;margin-bottom:12px;line-height:1.55;}
+.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0;vertical-align:middle;}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card.inactive{opacity:.55;}
+.card-h{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);gap:8px;}
+.card-h .n{font-family:'Bebas Neue';font-size:17px;letter-spacing:.4px;}
+.pill{font-family:'JetBrains Mono';font-size:10px;font-weight:600;background:var(--surface2);padding:2px 7px;border-radius:20px;white-space:nowrap;}
+.pill.w{color:var(--warn);} .pill.r{color:var(--danger);background:#fef2f2;} .pill.g{color:var(--success);background:#f0fdf4;}
+.card-b{padding:10px 14px;}
+.kv{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;}
+.kv .k{color:var(--muted);} .kv .v{font-family:'JetBrains Mono';font-size:12px;}
+.bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:6px 0 8px;}
+.bar>div{height:100%;border-radius:3px;}
+.cyc{background:var(--surface2);border-radius:8px;padding:8px 10px;margin:8px 0;}
+.cyc.over{background:#fef2f2;}
+.cyc .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px;}
+.chg{border-top:1px solid var(--border);padding-top:7px;margin-top:7px;}
+.acts{display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);}
+.acts .btn{flex:1;}
+.add{background:var(--surface);border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:40px;cursor:pointer;color:var(--muted);min-height:180px;}
+.add:hover{border-color:var(--accent);color:var(--accent);}
+/* tables */
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+table.t{width:100%;border-collapse:collapse;}
+table.t th{background:var(--surface2);color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 11px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+table.t td{padding:8px 11px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:top;}
+table.t td.n{font-family:'JetBrains Mono';font-size:12px;text-align:right;white-space:nowrap;}
+table.t th.n{text-align:right;}
+table.t tr:last-child td{border-bottom:none;}
+table.t tfoot td{background:var(--surface2);font-weight:700;}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap;}
+.tag.min{background:#e0e7ff;color:#3730a3;} .tag.extra{background:#dcfce7;color:#15803d;} .tag.late{background:#fee2e2;color:#b91c1c;} .tag.est{background:#fef9c3;color:#a16207;} .tag.res{background:#f3e8ff;color:#7e22ce;}
+/* week plan */
+.week{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.week.now{border:2px solid var(--accent);}
+.week-h{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--surface2);border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;}
+.week-h .d{font-weight:700;}
+.week-b{padding:4px 14px 8px;}
+.wi{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.wi:last-child{border-bottom:none;}
+.wi .amt{margin-left:auto;font-family:'JetBrains Mono';font-weight:700;}
+/* strategy */
+.scmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-bottom:14px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 13px;cursor:pointer;}
+.sc.best{border:2px solid var(--success);background:#f0fdf4;}
+.sc.sel{box-shadow:0 0 0 2px var(--accent);}
+.sc .nm{font-weight:700;font-size:12.5px;margin-bottom:4px;}
+.sc .c{font-family:'JetBrains Mono';font-size:14px;color:var(--danger);}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:2px;height:120px;padding-top:6px;}
+.chart .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.chart .f{width:100%;border-radius:3px 3px 0 0;min-height:2px;background:var(--accent);}
+.chart .lb{font-size:8px;color:var(--muted);margin-top:2px;}
+/* alerts */
+.al{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:8px;padding:11px 14px;margin-bottom:8px;display:flex;gap:12px;}
+.al.u{border-left-color:var(--danger);} .al.w{border-left-color:var(--warn);} .al.i{border-left-color:var(--accent);} .al.o{border-left-color:var(--success);}
+.al .ic{font-size:19px;} .al .tt{font-weight:600;font-size:13px;margin-bottom:2px;} .al .ss{font-size:12px;color:var(--muted);line-height:1.5;}
+/* modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.ov.open{display:flex;}
+.modal{background:var(--surface);border-radius:14px;width:600px;max-width:96vw;max-height:92vh;overflow-y:auto;padding:22px;}
+.modal h2{font-family:'Bebas Neue';font-size:22px;letter-spacing:1px;margin-bottom:12px;}
+.msec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--border);}
+.mact{display:flex;gap:10px;margin-top:16px;}
+.mact .btn{padding:10px 16px;font-size:14px;}
+.gr{display:grid;grid-template-columns:2fr 1.3fr 1.5fr auto;gap:6px;margin-bottom:6px;align-items:center;}
+.rm{background:none;border:none;color:var(--danger);cursor:pointer;font-size:18px;}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;border-radius:8px;padding:10px 18px;font-size:13px;z-index:300;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;}
 .toast.show{transform:none;opacity:1;}
-.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
-.empty-state .icon{font-size:44px;margin-bottom:12px;}
-::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:#bbb}
-
-/* monthly projection table inside card */
-.month-proj{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);background:#fffbeb;border-radius:6px;padding:8px 10px;margin-top:8px;}
-.month-proj-title{font-size:10px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
-.mp-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;}
-.mp-row .mpk{color:var(--muted);}
-.mp-row .mpv{font-family:'JetBrains Mono';font-size:11px;}
-.mp-total{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:4px;padding-top:4px;border-top:1px solid #fcd34d;}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);}
+.empty .ic{font-size:40px;margin-bottom:10px;}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr;} .page{padding:14px;} header{padding:0 12px;}}
+@media print{
+  header,.no-print,button{display:none !important;}
+  body{background:#fff;}
+  .page{display:none !important;}
+  .page.active{display:block !important;padding:0;}
+  .week{break-inside:avoid;}
+}
 </style>
 </head>
 <body>
 
 <header>
   <h1>💳 CREDIT CONTROL</h1>
-  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);">
-    <span id="conn-dot" style="width:8px;height:8px;border-radius:50%;background:var(--warn);flex-shrink:0;transition:background .3s;"></span>
-    <span id="conn-lbl">Conectando...</span>
-  </div>
-  <div class="tabs">
-    <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
-    <button class="tab" onclick="showPage('resumen',this)">Resumen</button>
-    <button class="tab" onclick="showPage('strategy',this)">Estrategia</button>
-    <button class="tab" onclick="showPage('planpago',this)">Plan de Pago</button>
-    <button class="tab" onclick="showPage('simulator',this)">Simulador</button>
-    <button class="tab" onclick="showPage('projection',this)">Proyección</button>
-    <button class="tab" onclick="showPage('alerts',this)">Alertas <span class="alert-dot" id="alert-dot"></span></button>
-  </div>
+  <div class="conn"><i id="conn-dot"></i><span id="conn-lbl">Conectando…</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-p="panel">Panel</button>
+    <button class="tab" data-p="semanal">Plan semanal</button>
+    <button class="tab" data-p="estrategia">Estrategia</button>
+    <button class="tab" data-p="proyeccion">Proyección</button>
+    <button class="tab" data-p="pagos">Pagos</button>
+    <button class="tab" data-p="alertas">Alertas <span class="dot" id="alert-dot"></span></button>
+  </nav>
 </header>
 
-<!-- DASHBOARD -->
-<div class="page active" id="page-dashboard">
-  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-    <button class="btn-sm" style="flex:none;padding:8px 14px;font-size:13px;" onclick="exportJSON()" title="Descargar respaldo con todos los datos cargados">⬇️ Descargar JSON</button>
-    <button class="btn-sm" style="flex:none;padding:8px 14px;font-size:13px;" onclick="document.getElementById('import-file').click()" title="Restaurar datos desde un respaldo JSON">⬆️ Importar JSON</button>
+<!-- PANEL -->
+<section class="page active" id="page-panel">
+  <div class="row no-print" style="margin-bottom:12px;">
+    <div class="section-title" style="margin:0">Panel</div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="exportJSON()">⬇️ Descargar JSON</button>
+    <button class="btn" onclick="document.getElementById('import-file').click()">⬆️ Importar JSON</button>
     <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
-    <button class="btn-sm pay-btn" style="flex:none;padding:8px 18px;font-size:13px;" onclick="openPayModal()">💳 Registrar Pagos</button>
+    <button class="btn blue" onclick="openPay()">💰 Registrar pagos</button>
   </div>
-  <div class="summary-bar" id="summary-bar"></div>
-  <div class="cards-grid" id="cards-grid"></div>
-</div>
+  <div class="stats" id="panel-stats"></div>
+  <div class="cards" id="panel-cards"></div>
+</section>
 
-<!-- RESUMEN -->
-<div class="page" id="page-resumen">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-    <div class="section-title" style="margin:0;">Resumen de Tarjetas</div>
-    <button onclick="window.print()" style="padding:7px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-family:'DM Sans';font-size:13px;">🖨️ Imprimir</button>
+<!-- PLAN SEMANAL -->
+<section class="page" id="page-semanal">
+  <div class="row" style="margin-bottom:12px;">
+    <div class="section-title" style="margin:0">Plan semanal</div>
+    <div class="spacer"></div>
+    <button class="btn no-print" onclick="window.print()">🖨️ Imprimir</button>
   </div>
-  <div id="resumen-content"></div>
-</div>
-
-<!-- STRATEGY -->
-<div class="page" id="page-strategy">
-  <div class="section-title">Estrategia de Pago</div>
-  <div class="note-box">ℹ️ <strong>TAN vs TAE:</strong> Usá siempre la <strong>TAN (Tasa Anual Nominal)</strong>. La TAE incluye comisiones y fees que ya están cargados como gastos fijos en cada tarjeta. Usar TAE + gastos fijos duplicaría costos.</div>
-  <div class="budget-panel">
-    <div class="fg">
-      <label>Presupuesto mensual total (PYG)</label>
-      <input type="text" inputmode="numeric" id="budget-input" placeholder="Ej: 5.380.000" oninput="fmtModalInput(this);onBudgetChange()">
-    </div>
-  </div>
-  <div class="section-title" style="font-size:14px;margin-bottom:10px;">Comparación de estrategias</div>
-  <div class="strat-compare" id="strat-compare"></div>
-  <div class="strat-tabs">
-    <button class="strat-tab active" data-s="avalanche" onclick="setStrat('avalanche',this)">🔥 Avalanche</button>
-    <button class="strat-tab" data-s="snowball" onclick="setStrat('snowball',this)">⛄ Snowball</button>
-    <button class="strat-tab" data-s="hybrid" onclick="setStrat('hybrid',this)">⚖️ Hybrid</button>
-    <button class="strat-tab" data-s="proportional" onclick="setStrat('proportional',this)">📊 Proporcional</button>
-  </div>
-  <div class="strat-desc" id="strat-desc"></div>
-  <div class="plan-table-wrap" id="plan-table-wrap"></div>
-</div>
-
-<!-- PLAN DE PAGO -->
-<div class="page" id="page-planpago">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-    <div class="section-title" style="margin:0;">Plan de Pago</div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <span style="font-size:12px;color:var(--muted);">Presupuesto:</span>
-      <input type="text" inputmode="numeric" id="pp-budget" placeholder="Ej: 6.000.000"
-        style="width:150px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 11px;font-family:'JetBrains Mono';font-size:13px;"
-        oninput="fmtModalInput(this);renderPlanPago()">
-      <button onclick="window.print()" style="padding:7px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-family:'DM Sans';font-size:13px;display:flex;align-items:center;gap:5px;">🖨️ Imprimir</button>
-    </div>
-  </div>
-  <div id="pp-content"></div>
-</div>
-
-<style>
-/* ── PLAN DE PAGO ── */
-.pp-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-.pp-table th { background:var(--surface2); color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.6px; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); font-weight:600; }
-.pp-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
-.pp-table tr:last-child td { border-bottom:none; }
-.pp-table tr:hover td { background:var(--surface2); }
-.pp-name { font-weight:600; font-size:14px; display:flex; align-items:center; gap:7px; }
-.pp-input { width:140px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:7px; padding:7px 10px; font-family:'JetBrains Mono'; font-size:13px; font-weight:600; text-align:right; }
-.pp-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
-.pp-input.over { border-color:var(--success); background:#f0fdf4; }
-.pp-input.under { border-color:var(--danger); background:#fef2f2; }
-.pp-suggested { font-family:'JetBrains Mono'; font-size:13px; font-weight:600; color:var(--accent); }
-.pp-minimo { font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); }
-.pp-deuda { font-family:'JetBrains Mono'; font-size:12px; color:var(--danger); }
-.pp-diff { font-family:'JetBrains Mono'; font-size:11px; }
-.pp-diff.pos { color:var(--success); }
-.pp-diff.neg { color:var(--danger); }
-.pp-total-row td { background:var(--surface2); font-weight:700; border-top:2px solid var(--border); }
-.pp-budget-bar { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:14px; display:flex; gap:24px; flex-wrap:wrap; align-items:center; }
-.pp-bstat { display:flex; flex-direction:column; gap:2px; }
-.pp-bstat .pbl { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
-.pp-bstat .pbv { font-family:'JetBrains Mono'; font-size:16px; font-weight:700; }
-.pp-warn { background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:12px; color:var(--danger); margin-bottom:12px; }
-.pp-ok   { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; font-size:12px; color:var(--success); margin-bottom:12px; }
-
-/* ── PRINT STYLES ── */
-@media print {
-  header, .tabs, #pp-budget, button, .no-print { display:none !important; }
-  body { background:#fff; }
-  .page { display:none !important; }
-  #page-planpago { display:block !important; padding:10px; max-width:100%; }
-  .pp-table th { background:#f0f0f0 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .pp-table tr:nth-child(even) td { background:#fafafa !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .pp-input { border:1px solid #999 !important; background:#fff !important; }
-  .section-title { font-size:18px !important; }
-  .pp-budget-bar { display:none; }
-}
-</style>
-
-<!-- SIMULATOR -->
-<div class="page" id="page-simulator">
-  <div class="section-title">Simulador de Pagos</div>
-  <div class="sim-layout">
-    <div class="sim-ctrl">
-      <h3>Parámetros</h3>
-      <div class="sl-row">
-        <div class="sl-lbl">Pago mensual total <span class="sl-val" id="sim-val">—</span></div>
-        <input type="range" id="sim-slider" min="1000000" max="20000000" step="100000" oninput="renderSim()">
-      </div>
-      <div class="fg" style="margin-top:8px;">
-        <label>Estrategia</label>
-        <select id="sim-strat" onchange="renderSim()" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'DM Sans';font-size:13px;">
-          <option value="avalanche">🔥 Avalanche (mayor tasa)</option>
-          <option value="snowball">⛄ Snowball (menor deuda)</option>
-          <option value="hybrid">⚖️ Hybrid (más interés absoluto)</option>
+  <div class="box no-print" style="margin-bottom:14px;">
+    <div class="row" style="align-items:flex-end;">
+      <div class="fg" style="margin:0;"><label>Presupuesto semanal (Gs.)</label><input class="num" id="s-weekly" inputmode="numeric" style="width:160px" oninput="fmtInput(this)" onchange="setSetting('weeklyBudget',parseNum(this.value))"></div>
+      <div class="fg" style="margin:0;"><label>Día de cobro</label>
+        <select id="s-payday" onchange="setSetting('payday',+this.value)">
+          <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+        </select></div>
+      <div class="fg" style="margin:0;"><label>Plata apartada hoy (Gs.)</label><input class="num" id="s-reserve" inputmode="numeric" style="width:140px" oninput="fmtInput(this)" onchange="setSetting('reserve',parseNum(this.value))"><span class="hint">reserva para mínimos</span></div>
+      <div class="fg" style="margin:0;"><label>Estrategia</label>
+        <select id="s-strat" onchange="setSetting('strategy',this.value)">
+          <option value="auto">✨ Automática (la más barata)</option>
+          <option value="avalanche">🔥 Avalanche (costo real)</option>
+          <option value="snowball">⛄ Snowball (menor saldo)</option>
+          <option value="hybrid">⚖️ Más interés en Gs.</option>
           <option value="proportional">📊 Proporcional</option>
-        </select>
-      </div>
-      <div id="sim-sug"></div>
-    </div>
-    <div>
-      <div class="sim-tbl-box" id="sim-table"></div>
-      <div class="chart-box">
-        <h4>Deuda total restante mes a mes</h4>
-        <div class="chart-bars" id="sim-chart"></div>
-      </div>
+        </select></div>
+      <div class="fg" style="margin:0;"><label>Compras nuevas / mes</label><input class="num" id="s-newp" inputmode="numeric" style="width:130px" oninput="fmtInput(this)" onchange="setSetting('newPurchases',parseNum(this.value))"></div>
+      <div class="fg" style="margin:0;"><label>…con la tarjeta</label><select id="s-newpcard" onchange="setSetting('newPurchasesCard',this.value||null)"></select></div>
     </div>
   </div>
-</div>
+  <div id="semanal-content"></div>
+</section>
 
-<!-- PROJECTION -->
-<div class="page" id="page-projection">
-  <div class="section-title">Proyección Completa</div>
-  <div class="proj-summary" id="proj-summary"></div>
-  <div class="section-title" style="font-size:14px;margin-bottom:8px;">Cuándo se cancela cada tarjeta</div>
-  <div id="timeline-wrap" style="margin-bottom:18px;"></div>
-  <div class="section-title" style="font-size:14px;margin-bottom:8px;">Deuda restante mes a mes</div>
-  <div class="plan-table-wrap" id="month-table"></div>
-</div>
+<!-- ESTRATEGIA -->
+<section class="page" id="page-estrategia">
+  <div class="section-title">Estrategia de pago</div>
+  <div id="estrategia-content"></div>
+</section>
 
-<!-- ALERTS -->
-<div class="page" id="page-alerts">
-  <div class="section-title">Alertas y Vencimientos</div>
-  <div id="alerts-list"></div>
-</div>
+<!-- PROYECCIÓN -->
+<section class="page" id="page-proyeccion">
+  <div class="section-title">Proyección</div>
+  <div class="box no-print" style="margin-bottom:14px;">
+    <div class="row">
+      <div style="flex:1;min-width:240px;">
+        <div class="row small muted" style="justify-content:space-between;text-transform:uppercase;letter-spacing:.4px;font-weight:600;"><span>¿Y si pago por semana…?</span><span class="mono" style="font-size:14px;color:var(--text)" id="p-val"></span></div>
+        <input type="range" id="p-slider" min="500000" max="10000000" step="100000" style="width:100%" oninput="renderProyeccion()">
+      </div>
+      <div class="fg" style="margin:0;"><label>Estrategia</label>
+        <select id="p-strat" onchange="renderProyeccion()">
+          <option value="auto">✨ Automática</option><option value="avalanche">🔥 Avalanche</option><option value="snowball">⛄ Snowball</option><option value="hybrid">⚖️ Más interés en Gs.</option><option value="proportional">📊 Proporcional</option>
+        </select></div>
+      <button class="btn sm" onclick="resetSlider()">↺ Mi presupuesto</button>
+    </div>
+  </div>
+  <div id="proyeccion-content"></div>
+</section>
 
-<!-- MODAL: ADD/EDIT CARD -->
-<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal(this.id)">
+<!-- PAGOS -->
+<section class="page" id="page-pagos">
+  <div class="row" style="margin-bottom:12px;">
+    <div class="section-title" style="margin:0">Pagos registrados</div>
+    <div class="spacer"></div>
+    <button class="btn blue" onclick="openPay()">💰 Registrar pagos</button>
+  </div>
+  <div id="pagos-content"></div>
+</section>
+
+<!-- ALERTAS -->
+<section class="page" id="page-alertas">
+  <div class="section-title">Alertas</div>
+  <div id="alertas-content"></div>
+</section>
+
+<!-- MODAL TARJETA -->
+<div class="ov" id="ov-card" onclick="if(event.target===this)closeOv(this.id)">
   <div class="modal">
-    <h2 id="modal-title">Nueva Tarjeta</h2>
-    <div class="frow">
-      <div class="fg"><label>Nombre / Banco</label><input type="text" id="f-name" placeholder="Ej: TC Continental EDU"></div>
-      <div class="fg"><label>Color</label><input type="color" id="f-color" value="#2563eb" style="height:36px;padding:3px 5px;"></div>
+    <h2 id="card-title">Tarjeta</h2>
+    <div class="grid2">
+      <div class="fg"><label>Nombre</label><input id="f-name"></div>
+      <div class="fg"><label>Color</label><input type="color" id="f-color" style="height:36px;padding:3px;"></div>
     </div>
-    <div class="frow">
-      <div class="fg"><label>Línea de Crédito</label><input type="text" inputmode="numeric" id="f-limit" placeholder="Ej: 12.100.000" oninput="fmtModalInput(this)"></div>
-      <div class="fg"><label>Deuda Actual</label><input type="text" inputmode="numeric" id="f-debt" placeholder="Ej: 13.021.488" oninput="fmtModalInput(this)"></div>
+    <div class="grid3">
+      <div class="fg"><label>Línea de crédito</label><input class="num" id="f-limit" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>Saldo actual</label><input class="num" id="f-debt" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>TAN anual %</label><input class="num" id="f-rate" inputmode="decimal"><span class="hint">tasa nominal, no TAE</span></div>
     </div>
-    <div class="frow">
-      <div class="fg"><label>TAN Anual (%)</label><input type="text" inputmode="decimal" id="f-rate" placeholder="Ej: 16,80"></div>
-      <div class="fg"><label>Moneda</label>
-        <select id="f-currency"><option value="PYG">PYG</option><option value="AUD">AUD</option><option value="USD">USD</option></select>
-      </div>
+    <div class="grid3">
+      <div class="fg"><label>Moneda</label><select id="f-currency"><option>PYG</option><option>USD</option><option>AUD</option></select></div>
+      <div class="fg"><label>Tipo de cambio (Gs.)</label><input class="num" id="f-fx" inputmode="decimal"><span class="hint">solo si no es PYG</span></div>
+      <div class="fg"><label>Estado</label><select id="f-active"><option value="1">Activa</option><option value="0">Dada de baja / vencida</option></select></div>
     </div>
-    <div class="msec">Fechas y Pagos</div>
-    <div class="frow3">
-      <div class="fg"><label>Día de Cierre</label><input type="number" id="f-close-day" placeholder="Ej: 15" min="1" max="31"></div>
-      <div class="fg"><label>Día de Vencimiento</label><input type="number" id="f-due-day" placeholder="Ej: 5" min="1" max="31"></div>
-      <div class="fg"><label>Pago Mínimo Mensual</label><input type="text" inputmode="numeric" id="f-min-pay" placeholder="Ej: 290.000" oninput="fmtModalInput(this)"></div>
+    <div class="msec">Extracto y ciclo</div>
+    <div class="grid3">
+      <div class="fg"><label>Día de cierre</label><input type="number" id="f-close" min="1" max="31"></div>
+      <div class="fg"><label>Día de vencimiento</label><input type="number" id="f-due" min="1" max="31"></div>
+      <div class="fg"><label>Fecha del último extracto</label><input type="date" id="f-stmt"></div>
     </div>
-    <div class="msec">Gastos Fijos Mensuales</div>
-    <div class="gml" id="gastos-list"></div>
-    <button class="btn-link" onclick="addGastoRow()">+ Agregar gasto fijo</button>
-    <div class="mactions">
-      <button class="btn-c" onclick="closeModal('modal-overlay')">Cancelar</button>
-      <button class="btn-p" onclick="saveCard()">Guardar</button>
+    <div class="grid3">
+      <div class="fg"><label>Pago mínimo del extracto</label><input class="num" id="f-min" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>Interés cobrado (extracto)</label><input class="num" id="f-int" inputmode="numeric" oninput="fmtInput(this)"><span class="hint">opcional, mejora el cálculo</span></div>
+      <div class="fg"><label>% de capital del mínimo</label><input class="num" id="f-cap" inputmode="decimal" placeholder="auto"><span class="hint">vacío = se calcula solo</span></div>
+    </div>
+    <div class="grid3">
+      <div class="fg"><label>Cuota en curso / mes</label><input class="num" id="f-cuota" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>Cuotas restantes</label><input type="number" id="f-cuotaleft" min="0"></div>
+      <div class="fg"><label>¿Cancelar al llegar a 0?</label><select id="f-cz"><option value="0">No, la sigo usando</option><option value="1">Sí, la doy de baja</option></select><span class="hint">si es sí, sus cargos fijos cuentan como ahorro</span></div>
+    </div>
+    <div class="msec">Cargos y débitos mensuales</div>
+    <div class="small muted" style="margin-bottom:8px;line-height:1.5">
+      <b>Consumo fijo</b>: débitos que seguís pagando (Netflix, mutual, seguros contratados). <b>Cargo del banco</b>: mantenimiento, cuota anual ÷ 12, costo de la tarjeta. <b>Seguro % del saldo</b>: el seguro de cancelación de deuda; poné lo que cobró en el último extracto y la app calcula el %.
+    </div>
+    <div id="f-gastos"></div>
+    <button class="btn sm" onclick="addGasto()">+ Agregar cargo</button>
+    <div class="mact">
+      <button class="btn" onclick="closeOv('ov-card')">Cancelar</button>
+      <button class="btn primary" style="flex:1" onclick="saveCard()">Guardar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: REGISTRAR PAGOS -->
-<div class="modal-overlay" id="pay-modal-overlay" onclick="if(event.target===this)closeModal(this.id)">
-  <div class="modal" style="width:600px;">
-    <h2>💳 Registrar Pagos</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Ingresá cuánto vas a pagar en cada tarjeta. Al confirmar, los montos se descuentan de la deuda actual.</p>
-    <div class="pay-total-bar">
-      <div><div class="ptl">Total a pagar</div><div class="ptv" id="pay-total-val">Gs. 0</div></div>
-      <div><div class="ptl">Presupuesto disponible</div><div class="ptv" id="pay-budget-val" style="color:var(--success)">Gs. —</div></div>
-      <div><div class="ptl">Diferencia</div><div class="ptv" id="pay-diff-val">—</div></div>
+<!-- MODAL EXTRACTO -->
+<div class="ov" id="ov-stmt" onclick="if(event.target===this)closeOv(this.id)">
+  <div class="modal" style="width:480px">
+    <h2 id="stmt-title">Cargar extracto</h2>
+    <div class="info">Cargalo cada mes cuando llega el extracto. Con esto la app actualiza el saldo y ajusta la fórmula del mínimo de este banco.</div>
+    <div class="grid2">
+      <div class="fg"><label>Fecha de cierre</label><input type="date" id="x-date"></div>
+      <div class="fg"><label>Saldo total del extracto</label><input class="num" id="x-saldo" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>Pago mínimo</label><input class="num" id="x-min" inputmode="numeric" oninput="fmtInput(this)"></div>
+      <div class="fg"><label>Interés cobrado</label><input class="num" id="x-int" inputmode="numeric" oninput="fmtInput(this)"><span class="hint">opcional</span></div>
+      <div class="fg"><label>Seguro canc. deuda cobrado</label><input class="num" id="x-seg" inputmode="numeric" oninput="fmtInput(this)"><span class="hint">opcional, recalcula el %</span></div>
+      <div class="fg"><label>Línea de crédito</label><input class="num" id="x-limit" inputmode="numeric" oninput="fmtInput(this)"></div>
     </div>
-    <div id="pay-cards-list"></div>
-    <button class="btn-pay-confirm" onclick="confirmPayments()">✅ CONFIRMAR PAGOS Y ACTUALIZAR DEUDAS</button>
+    <div class="mact">
+      <button class="btn" onclick="closeOv('ov-stmt')">Cancelar</button>
+      <button class="btn primary" style="flex:1" onclick="saveStmt()">Guardar extracto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGOS -->
+<div class="ov" id="ov-pay" onclick="if(event.target===this)closeOv(this.id)">
+  <div class="modal" style="width:620px">
+    <h2>💰 Registrar pagos</h2>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="fg" style="margin:0"><label>Fecha del pago</label><input type="date" id="pay-date"></div>
+      <div class="spacer"></div>
+      <button class="btn sm blue" onclick="fillPayFromPlan()">⚡ Cargar lo de esta semana</button>
+      <button class="btn sm" onclick="fillPay({})">✕ Limpiar</button>
+    </div>
+    <div id="pay-rows"></div>
+    <div class="row" style="margin-top:10px;">
+      <div class="fg" style="margin:0"><label>Plata que queda apartada (reserva)</label><input class="num" id="pay-reserve" inputmode="numeric" style="width:170px" oninput="fmtInput(this)"></div>
+      <div class="spacer"></div>
+      <div style="text-align:right"><div class="small muted">Total a pagar</div><div class="mono" style="font-size:18px;font-weight:700" id="pay-total">Gs. 0</div></div>
+    </div>
+    <div class="mact">
+      <button class="btn" onclick="closeOv('ov-pay')">Cancelar</button>
+      <button class="btn green" style="flex:1" onclick="confirmPay()">✅ Confirmar pagos</button>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-
-<!-- Firebase Compat SDK (classic scripts, no module required) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════
 const firebaseConfig = {
   apiKey: "AIzaSyBSf_g5FgZRZa9KqOpq3ZuJatOi3wwSGhg",
   authDomain: "finanzas-famly.firebaseapp.com",
@@ -425,1090 +344,907 @@ const firebaseConfig = {
   messagingSenderId: "928329252641",
   appId: "1:928329252641:web:3709a2ee5d43f738088860"
 };
-firebase.initializeApp(firebaseConfig);
-const DATA_PATH = 'tarjetas_control/v1';
-</script>
-
-<script>
-
-// ════════════════════════════════════════
-// STATE
-// ════════════════════════════════════════
-let cards = [];
-let budget = 0;
-let strategy = 'avalanche';
-let editIdx = null, gastoRows = [];
-let _lastWrite = null;  // prevent echo loops
-let _fbReady = false;
+const PATH_V2 = 'tarjetas_control/v2';   // datos nuevos
+const PATH_V1 = 'tarjetas_control/v1';   // datos viejos (quedan como respaldo, no se tocan)
+const LS_KEY  = 'cc5_state';
+const DEFAULT_WEEKLY = 2500000;
+const DEFAULT_CAP_PCT = 0.05;            // % de capital del mínimo cuando no hay extracto para calibrar
+const DAY = 864e5;
 
 const COLORS = ['#f59e0b','#f97316','#22c55e','#10b981','#3b82f6','#6366f1','#8b5cf6','#ec4899','#ef4444','#14b8a6'];
-const SNAMES = {avalanche:'🔥 Avalanche',snowball:'⛄ Snowball',hybrid:'⚖️ Hybrid',proportional:'📊 Proporcional'};
+const SNAMES = {avalanche:'🔥 Avalanche (costo real)', snowball:'⛄ Snowball (menor saldo)', hybrid:'⚖️ Más interés en Gs.', proportional:'📊 Proporcional'};
 const SDESC = {
-  avalanche:'<strong>Avalanche:</strong> Pagás el mínimo en todas y el excedente va a la de <strong>mayor TAN</strong>. Matemáticamente óptima: <strong>minimiza el total de intereses pagados</strong>.',
-  snowball:'<strong>Snowball:</strong> El excedente va a la de <strong>menor deuda</strong>. Cancelás tarjetas más rápido → motivación psicológica.',
-  hybrid:'<strong>Hybrid:</strong> El excedente va a la que genera <strong>más dinero en intereses por mes</strong> (TAN × deuda). Útil cuando deuda grande con tasa media supera en interés absoluto a deuda chica con tasa alta.',
-  proportional:'<strong>Proporcional:</strong> El presupuesto se distribuye en proporción a la deuda de cada tarjeta. Todas bajan al mismo ritmo relativo.',
+  avalanche:'El excedente va a la tarjeta con <b>mayor costo real</b>: TAN + seguro de cancelación (que es un % del saldo) + cargos fijos si la vas a dar de baja. Es la que minimiza lo que le pagás a los bancos.',
+  snowball:'El excedente va a la tarjeta con <b>menor saldo</b>. Cancelás tarjetas antes (motiva), pero suele costar algo más.',
+  hybrid:'El excedente va a la tarjeta que genera <b>más guaraníes de interés y seguro por mes</b> (saldo × costo).',
+  proportional:'El excedente se reparte <b>en proporción al saldo</b>. Todas bajan al mismo ritmo.',
 };
+const GTYPES = {consumo:'Consumo fijo', fijo:'Cargo del banco', pct:'Seguro % del saldo'};
+const WD = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
-// ════════════════════════════════════════
-// FORMATTING — todos los números con separadores
-// ════════════════════════════════════════
-function fmt(n, cur='PYG') {
-  if (isNaN(n) || n === null || n === undefined) return '—';
-  if (cur === 'PYG') return 'Gs. ' + new Intl.NumberFormat('es-PY').format(Math.round(n));
-  return cur + ' ' + new Intl.NumberFormat('es-PY',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-}
-function fmtN(n) {
-  if (isNaN(n) || n===null) return '—';
-  return new Intl.NumberFormat('es-PY').format(Math.round(n));
-}
-function fmtM(n) {
-  if (n>=1e9) return 'Gs. '+(n/1e9).toFixed(1)+'B';
-  if (n>=1e6) return 'Gs. '+(n/1e6).toFixed(1)+'M';
-  if (n>=1e3) return 'Gs. '+(n/1e3).toFixed(0)+'K';
-  return 'Gs. '+Math.round(n);
-}
-function fmtInput(n) { return new Intl.NumberFormat('es-PY').format(Math.round(n)); }
+// ═══════════════════════════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════════════════════════
+const esc = s => String(s??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const uid = () => Math.random().toString(36).slice(2,10);
+const nf0 = new Intl.NumberFormat('es-PY');
+const fmt = n => (n===null||n===undefined||isNaN(n)) ? '—' : 'Gs. ' + nf0.format(Math.round(n));
+const fmtN = n => (n===null||n===undefined||isNaN(n)) ? '' : nf0.format(Math.round(n));
+const fmtM = n => { const a=Math.abs(n); const s=n<0?'-':''; if(a>=1e9) return s+'Gs. '+(a/1e9).toFixed(1).replace('.',',')+'B'; if(a>=1e6) return s+'Gs. '+(a/1e6).toFixed(1).replace('.',',')+'M'; if(a>=1e3) return s+'Gs. '+Math.round(a/1e3)+'K'; return s+'Gs. '+Math.round(a); };
+const pct = (x,d=1) => (x*100).toFixed(d).replace('.',',')+'%';
+function parseNum(str){ if(str===null||str===undefined) return NaN; str=String(str).trim(); if(!str) return NaN; return parseFloat(str.replace(/\./g,'').replace(',', '.').replace(/[^\d.-]/g,'')); }
+function fmtInput(el){ const raw=el.value.replace(/[^\d]/g,''); if(!raw){el.value='';return;} const pos=el.selectionStart, old=el.value.length; el.value=nf0.format(parseInt(raw,10)); const p=pos+(el.value.length-old); try{el.setSelectionRange(p,p);}catch(e){} }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),3000); }
+function today0(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function mkDate(y,m,day){ const last=new Date(y,m+1,0).getDate(); return new Date(y,m,Math.min(day,last)); }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseYmd(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const dm = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const wdm = d => WD[d.getDay()]+' '+dm(d);
+const daysBetween = (a,b) => Math.round((b-a)/DAY);
+const monthLabel = (offset) => { const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+offset); const s=d.toLocaleDateString('es-PY',{month:'short',year:'2-digit'}); return s.replace('.',''); };
 
-// ════════════════════════════════════════
-// SAVE — writes to Firebase + localStorage
-// ════════════════════════════════════════
-function pushToFirebase() {
-  const payload = { cards, budget, strategy, updatedAt: Date.now() };
-  _lastWrite = JSON.stringify({cards, budget, strategy});
-  firebase.database().ref(DATA_PATH).set(payload).catch(e => console.warn('Firebase write error:', e));
-  // Always mirror to localStorage as offline backup
-  localStorage.setItem('cc4_cards', JSON.stringify(cards));
-  localStorage.setItem('cc4_budget', String(budget));
-  localStorage.setItem('cc4_strategy', strategy);
-}
-const save = () => pushToFirebase();
-const saveBudget = () => pushToFirebase();
-const saveStrat = () => pushToFirebase();
+// ═══════════════════════════════════════════════════════════
+// ESTADO, NORMALIZACIÓN Y MIGRACIÓN
+// ═══════════════════════════════════════════════════════════
+let state = null;
 
-// ════════════════════════════════════════
-// EXPORT / IMPORT JSON
-// ════════════════════════════════════════
-function exportJSON() {
-  const payload = {
-    app: 'credit-control',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    budget, strategy,
-    planDePago: ppAmounts,
-    cards
+function emptyState(){ return {version:2, settings:defaultSettings(), cards:[], payments:[]}; }
+function defaultSettings(){ return {weeklyBudget:DEFAULT_WEEKLY, payday:5, strategy:'auto', reserve:0, newPurchases:0, newPurchasesCard:null}; }
+
+function normalize(s){
+  s = s || {};
+  const out = {version:2, settings:{...defaultSettings(), ...(s.settings||{})}, cards:[], payments:[]};
+  const cards = Array.isArray(s.cards) ? s.cards : Object.values(s.cards||{});
+  out.cards = cards.filter(Boolean).map((c,i)=>({
+    id: c.id || 'c'+uid(),
+    name: String(c.name||'Tarjeta'),
+    color: c.color || COLORS[i%COLORS.length],
+    active: c.active !== false,
+    currency: c.currency || 'PYG',
+    fx: Number(c.fx)||0,
+    limit: Number(c.limit)||0,
+    debt: Number(c.debt)||0,
+    rate: Number(c.rate)||0,
+    closeDay: Number(c.closeDay)||null,
+    dueDay: Number(c.dueDay)||null,
+    minPay: (c.minPay===null||c.minPay===undefined||c.minPay==='') ? null : Number(c.minPay),
+    statementDate: c.statementDate || null,
+    lastInterest: Number(c.lastInterest)||0,
+    capPct: (c.capPct===null||c.capPct===undefined) ? null : Number(c.capPct),
+    capManual: !!c.capManual,
+    cuota: {amount:Number(c.cuota?.amount)||0, left:Number(c.cuota?.left)||0},
+    closeAtZero: !!c.closeAtZero,
+    gastos: (Array.isArray(c.gastos)?c.gastos:Object.values(c.gastos||{})).filter(g=>g&&g.name).map(g=>({
+      id:g.id||'g'+uid(), name:String(g.name), amount:Number(g.amount)||0,
+      type: GTYPES[g.type] ? g.type : 'consumo', pct:Number(g.pct)||0 })),
+    statements: Array.isArray(c.statements) ? c.statements.slice(-12) : [],
+  }));
+  const pays = Array.isArray(s.payments) ? s.payments : Object.values(s.payments||{});
+  out.payments = pays.filter(p=>p&&p.cardId&&p.date).map(p=>({id:p.id||'p'+uid(), date:p.date, cardId:p.cardId, amount:Number(p.amount)||0, note:p.note||''}));
+  out.cards.forEach(c=>{ if(!c.capManual) calibrate(c, out.payments); });
+  return out;
+}
+
+// Clasifica los "gastos" del formato viejo
+function classifyGasto(g, debt){
+  const n = g.name.toLowerCase();
+  if(/canc/.test(n)){ // seguro de cancelación de deuda
+    const ratio = debt>0 ? g.amount/debt : 0;
+    if(debt>0 && ratio>=0.001 && Math.abs(g.amount-4500)>2) return {type:'pct', pct:ratio};
+    return {type:'fijo'};
+  }
+  if(/manten|cuota anual|pago anual|costo tc|comisi|renovaci|cargo/.test(n)) return {type:'fijo'};
+  return {type:'consumo'};
+}
+
+function migrateV1(v1){
+  const s = emptyState();
+  s.cards = (v1.cards||[]).filter(Boolean).map((c,i)=>{
+    const debt = Number(c.debt)||0;
+    return {
+      ...c, id:'c'+uid(), color:c.color||COLORS[i%COLORS.length],
+      // tarjeta sin deuda y sin fechas → probablemente vencida o dada de baja
+      active: !(debt===0 && !c.closeDay && !c.dueDay),
+      gastos:(c.gastos||[]).filter(g=>g&&g.name).map(g=>({id:'g'+uid(), name:g.name, amount:Number(g.amount)||0, ...classifyGasto({name:g.name,amount:Number(g.amount)||0}, debt)})),
+    };
+  });
+  return normalize(s);
+}
+
+// ═══════════════════════════════════════════════════════════
+// MOTOR DE CÁLCULO (todo en guaraníes)
+// ═══════════════════════════════════════════════════════════
+const fxOf = c => c.currency==='PYG' ? 1 : (c.fx||0);
+const G = (c,x) => (x||0)*fxOf(c);
+const bankFixed = c => c.gastos.filter(g=>g.type==='fijo').reduce((s,g)=>s+G(c,g.amount),0);
+const consumos  = c => c.gastos.filter(g=>g.type==='consumo').reduce((s,g)=>s+G(c,g.amount),0);
+const segPct    = c => c.gastos.filter(g=>g.type==='pct').reduce((s,g)=>s+(g.pct||0),0);
+const debtG  = c => G(c,c.debt);
+const limitG = c => G(c,c.limit);
+const cuotaG = c => c.cuota.left>0 ? G(c,c.cuota.amount) : 0;
+// costo marginal anual: lo que cuesta cada guaraní que dejás sin pagar en esta tarjeta
+const marginalRate = c => (c.rate||0)/100 + segPct(c)*12;
+function costoReal(c, bal){ return marginalRate(c) + (c.closeAtZero && bal>0 ? bankFixed(c)*12/bal : 0); }
+
+function monthCharges(c, bal){
+  const b = Math.max(0, bal);
+  const int = b*(c.rate||0)/1200;
+  const seg = b*segPct(c);
+  const fix = (b>0 || !c.closeAtZero) ? bankFixed(c) : 0;
+  const cons = consumos(c);
+  const cu = cuotaG(c);
+  const np = (state.settings.newPurchasesCard===c.id) ? (state.settings.newPurchases||0) : 0;
+  return {int, seg, fix, cons, cu, np, total:int+seg+fix+cons+cu+np};
+}
+
+// Fecha de cierre más reciente (≤ ref)
+function lastClose(c, ref){
+  const cd = c.closeDay || 1;
+  let x = mkDate(ref.getFullYear(), ref.getMonth(), cd);
+  if(x>ref) x = mkDate(ref.getFullYear(), ref.getMonth()-1, cd);
+  return x;
+}
+function nextCloseAfter(c, date){
+  const cd = c.closeDay || 1;
+  let x = mkDate(date.getFullYear(), date.getMonth(), cd);
+  if(x<=date) x = mkDate(date.getFullYear(), date.getMonth()+1, cd);
+  return x;
+}
+function dueFor(c, close){
+  if(!c.dueDay) return addDays(close, 12);
+  let x = mkDate(close.getFullYear(), close.getMonth(), c.dueDay);
+  if(x<=close) x = mkDate(close.getFullYear(), close.getMonth()+1, c.dueDay);
+  return x;
+}
+function paidSince(c, date, payments){
+  const k = ymd(date);
+  return (payments || state.payments).filter(p=>p.cardId===c.id && p.date>=k).reduce((s,p)=>s+G(c,p.amount),0);
+}
+
+// Calibra el % de capital que pide el banco a partir del último mínimo del extracto:
+// mínimo = interés + seguro + cargos del banco + cuota + exceso de línea + %capital × saldo
+function calibrate(c, payments){
+  if(c.capManual || !minIsCurrent(c)) return;
+  const stmt = currentStatementDate(c);
+  const paid = stmt ? paidSince(c, stmt, payments) : 0;
+  const saldo = debtG(c) + paid;
+  if(c.minPay && saldo>0){
+    const int = c.lastInterest>0 ? G(c,c.lastInterest) : saldo*(c.rate||0)/1200;
+    const fees = bankFixed(c) + segPct(c)*saldo + cuotaG(c) + Math.max(0, saldo-limitG(c));
+    const p = (G(c,c.minPay) - int - fees)/saldo;
+    c.capPct = Math.min(0.5, Math.max(0.005, p));
+  }
+}
+const capPctOf = c => (c.capPct!==null && c.capPct!==undefined && !isNaN(c.capPct)) ? c.capPct : DEFAULT_CAP_PCT;
+
+// Mínimo estimado para un saldo de extracto dado
+function estMin(c, saldo){
+  if(saldo<=0.5) return 0;
+  const int = saldo*(c.rate||0)/1200;
+  const m = int + segPct(c)*saldo + bankFixed(c) + cuotaG(c) + Math.max(0, saldo-limitG(c)) + capPctOf(c)*saldo;
+  return Math.min(saldo, Math.round(m));
+}
+
+function currentStatementDate(c){
+  if(c.closeDay) return lastClose(c, today0());
+  if(c.statementDate) return parseYmd(c.statementDate);
+  if(c.dueDay){ // sin día de cierre: suponemos ~12 días antes del vencimiento
+    let due = mkDate(today0().getFullYear(), today0().getMonth(), c.dueDay);
+    return addDays(due,-12) > today0() ? addDays(mkDate(due.getFullYear(),due.getMonth()-1,c.dueDay),-12) : addDays(due,-12);
+  }
+  return null;
+}
+// ¿El mínimo cargado corresponde al extracto vigente?
+function minIsCurrent(c){
+  if(!c.minPay) return false;
+  if(!c.statementDate) return true; // sin fecha: se asume que es del último extracto
+  const cur = currentStatementDate(c);
+  return parseYmd(c.statementDate) >= addDays(cur,-5);
+}
+
+// Información del ciclo vigente
+function cycleInfo(c){
+  const stmt = currentStatementDate(c);
+  if(!stmt) return null;
+  const due = dueFor(c, stmt);
+  const paid = paidSince(c, stmt);
+  const fromStmt = minIsCurrent(c);
+  const saldoStmt = debtG(c) + paid;
+  const minC = fromStmt ? Math.min(G(c,c.minPay), saldoStmt) : estMin(c, saldoStmt);
+  const pending = Math.max(0, Math.min(minC - paid, debtG(c)));
+  const t = today0();
+  return {stmt, due, paid, minC, pending, estimated:!fromStmt, overdue: pending>0.5 && due<t, daysToDue: daysBetween(t,due)};
+}
+
+const activeCards = () => state.cards.filter(c=>c.active);
+const cardById = id => state.cards.find(c=>c.id===id);
+const monthlyBudget = w => (w ?? state.settings.weeklyBudget ?? 0)*52/12;
+
+function orderForExtra(strat, cs, bal){
+  const ids = cs.filter(c=>bal[c.id]>0.5).map(c=>c.id);
+  const C = id => cs.find(c=>c.id===id);
+  if(strat==='snowball') ids.sort((a,b)=>bal[a]-bal[b]);
+  else if(strat==='hybrid') ids.sort((a,b)=>bal[b]*costoReal(C(b),bal[b]) - bal[a]*costoReal(C(a),bal[a]));
+  else ids.sort((a,b)=> (costoReal(C(b),bal[b])-costoReal(C(a),bal[a])) || (bal[a]-bal[b]));
+  return ids;
+}
+function distributeExtra(strat, cs, bal, amount, onPay){
+  if(amount<=0.5) return 0;
+  let left = amount;
+  if(strat==='proportional'){
+    const tot = cs.reduce((s,c)=>s+Math.max(0,bal[c.id]),0);
+    if(tot>0) cs.forEach(c=>{ if(bal[c.id]>0){ const p=Math.min(bal[c.id], amount*bal[c.id]/tot); onPay(c.id,p); left-=p; } });
+  }
+  for(const id of orderForExtra(strat==='proportional'?'avalanche':strat, cs, bal)){
+    if(left<=0.5) break;
+    const p = Math.min(left, bal[id]); if(p>0){ onPay(id,p); left-=p; }
+  }
+  return amount-left;
+}
+
+// Simulación mensual completa
+function simulate(budgetMonthly, strat, maxM=180){
+  const cs = activeCards();
+  const bal = {}; cs.forEach(c=>bal[c.id]=debtG(c));
+  const acc = {}; cs.forEach(c=>acc[c.id]={int:0,seg:0,fix:0,cons:0,paid:0,done:null});
+  const history = [];
+  let months = 0, shortMonths = 0, neverEnds = false;
+  const startDebt = Object.values(bal).reduce((a,b)=>a+b,0);
+  for(let m=0; m<maxM; m++){
+    const total = Object.values(bal).reduce((a,b)=>a+Math.max(0,b),0);
+    if(total<1){ months=m; break; }
+    months = m+1;
+    const mins = {};
+    cs.forEach(c=>{
+      if(m===0){ const cy=cycleInfo(c); mins[c.id] = cy ? cy.pending : estMin(c, bal[c.id]); return; }
+      const hadDebt = bal[c.id]>0.5;
+      const ch = monthCharges(c, bal[c.id]);
+      acc[c.id].int+=ch.int; acc[c.id].seg+=ch.seg; acc[c.id].fix+=ch.fix; acc[c.id].cons+=ch.cons;
+      bal[c.id] += ch.total;
+      mins[c.id] = hadDebt ? estMin(c, bal[c.id]) : bal[c.id]; // sin deuda previa: pagás el total de lo consumido
+    });
+    const totMin = Object.values(mins).reduce((a,b)=>a+b,0);
+    const pay = {}; cs.forEach(c=>pay[c.id]=0);
+    let left = budgetMonthly;
+    if(totMin > budgetMonthly){ shortMonths++; const k = budgetMonthly/totMin; cs.forEach(c=>{pay[c.id]=mins[c.id]*k;}); left=0; }
+    else { cs.forEach(c=>{ pay[c.id]=Math.min(mins[c.id], bal[c.id]); left-=pay[c.id]; }); }
+    const tmp = {}; cs.forEach(c=>tmp[c.id]=bal[c.id]-pay[c.id]);
+    distributeExtra(strat, cs, tmp, left, (id,p)=>{ pay[id]+=p; tmp[id]-=p; });
+    cs.forEach(c=>{ bal[c.id]=Math.max(0, bal[c.id]-pay[c.id]); acc[c.id].paid+=pay[c.id]; if(bal[c.id]<1 && acc[c.id].done===null) acc[c.id].done=m+1; });
+    const tot = Object.values(bal).reduce((a,b)=>a+b,0);
+    history.push({month:m+1, total:tot, bal:{...bal}, pay:{...pay}});
+    if(m===maxM-1) neverEnds = true;
+    if(m>=24 && tot>startDebt) { neverEnds = true; break; }
+  }
+  const sum = k => Object.values(acc).reduce((s,a)=>s+a[k],0);
+  return {strat, months, history, acc, neverEnds, shortMonths,
+    totalInt:sum('int'), totalSeg:sum('seg'), totalFix:sum('fix'), totalCons:sum('cons'),
+    totalCost: sum('int')+sum('seg')+sum('fix')};
+}
+
+const STRATS = ['avalanche','snowball','hybrid','proportional'];
+let _cmpCache = null;
+function compareStrategies(weekly){
+  const key = JSON.stringify([state.cards, state.payments, state.settings.newPurchases, state.settings.newPurchasesCard, weekly, ymd(today0())]);
+  if(_cmpCache && _cmpCache.key===key) return _cmpCache.val;
+  const B = monthlyBudget(weekly);
+  const res = STRATS.map(s=>simulate(B,s));
+  const valid = res.filter(r=>!r.neverEnds);
+  const pool = valid.length ? valid : res;
+  const best = pool.reduce((a,b)=> (b.totalCost < a.totalCost-1 || (Math.abs(b.totalCost-a.totalCost)<=1 && b.months<a.months)) ? b : a);
+  const val = {res, best};
+  _cmpCache = {key, val};
+  return val;
+}
+function effectiveStrategy(weekly){
+  const s = state.settings.strategy;
+  return s==='auto' ? compareStrategies(weekly ?? state.settings.weeklyBudget).best.strat : s;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PLAN SEMANAL
+// Reglas: 1) los mínimos de extractos ya emitidos se pagan primero (por vencimiento);
+// 2) se aparta la plata necesaria para los mínimos que vienen (no se puede pagar el
+//    mínimo de un extracto antes de que cierre); 3) el resto va como extra según estrategia.
+// ═══════════════════════════════════════════════════════════
+function weeklyPlan(showWeeks=6){
+  const S = state.settings, W = S.weeklyBudget||0;
+  const strat = effectiveStrategy();
+  const t0 = today0();
+  const cs = activeCards();
+  const byId = {}; cs.forEach(c=>byId[c.id]=c);
+  let first = new Date(t0); while(first.getDay()!==S.payday) first = addDays(first,1);
+  const pays = []; for(let i=0;i<showWeeks+10;i++) pays.push(addDays(first, i*7));
+  const horizon = pays[pays.length-1];
+  const bal = {}, events = [];
+  cs.forEach(c=>{
+    bal[c.id] = debtG(c);
+    const cy = cycleInfo(c); if(!cy) return;
+    if(cy.pending>0.5) events.push({id:c.id, close:cy.stmt, due:cy.due, amount:cy.pending, issued:true, est:cy.estimated});
+    // estimación previa suponiendo que se paga solo el mínimo (se recalcula al cerrar cada extracto)
+    let cl = nextCloseAfter(c, cy.stmt), b = Math.max(0, bal[c.id] - cy.pending);
+    while(cl<=horizon){
+      const had = b>0.5;
+      b += monthCharges(c,b).total;
+      const m = had ? estMin(c,b) : b;
+      events.push({id:c.id, close:cl, due:dueFor(c,cl), amount:m, issued:false, est:true});
+      b -= m;
+      cl = nextCloseAfter(c, cl);
+    }
+  });
+  const rows = [], warnings = [];
+  let reserve = S.reserve||0;
+  const process = (date, nextPay, inflow, label) => {
+    // emitir extractos que cerraron hasta esta fecha
+    events.filter(e=>!e.issued && e.close<=date).sort((a,b)=>a.close-b.close).forEach(e=>{
+      const c = byId[e.id]; const hadDebt = bal[e.id]>0.5;
+      bal[e.id] += monthCharges(c, bal[e.id]).total;
+      e.amount = hadDebt ? estMin(c, bal[e.id]) : bal[e.id];
+      e.issued = true;
+    });
+    let avail = inflow + reserve; reserve = 0;
+    const items = [];
+    const payTo = (id, amt, kind, e) => {
+      amt = Math.min(amt, avail, Math.max(0, bal[id]));
+      if(amt<0.5) return 0;
+      avail -= amt; bal[id] -= amt;
+      const ex = items.find(x=>x.id===id && x.kind===kind);
+      if(ex) ex.amt += amt; else items.push({id, amt, kind, due:e?e.due:null, est:e?e.est:false, late:e? e.due<date : false});
+      return amt;
+    };
+    const open = events.filter(e=>e.amount>0.5).sort((a,b)=>a.due-b.due);
+    // cuánto hace falta tener ahora para llegar a todos los mínimos que vienen
+    let req = 0, cum = 0;
+    for(const e of open){ cum += e.amount; const futurePays = pays.filter(p=>p>date && p<=e.due).length; req = Math.max(req, cum - W*futurePays); }
+    let paidMins = 0;
+    for(const e of open.filter(e=>e.issued)){ const p = payTo(e.id, e.amount, 'min', e); e.amount -= p; paidMins += p; }
+    // ¿quedó algún mínimo sin cubrir que vence antes del próximo cobro?
+    open.filter(e=>e.issued && e.amount>0.5 && e.due<nextPay && !e.warned).forEach(e=>{ e.warned=true; warnings.push({date, id:e.id, due:e.due, amount:e.amount}); });
+    const res = Math.min(avail, Math.max(0, req - paidMins));
+    avail -= res; reserve = res;
+    if(avail>0.5) distributeExtra(strat, cs, bal, avail, (id,p)=>{ payTo(id,p,'extra',null); });
+    if(avail>0.5){ reserve += avail; }
+    rows.push({date, label, items, reserve, inflow, totalPaid: items.reduce((s,i)=>s+i.amt,0), shortReq: Math.max(0, req - paidMins - res)});
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const d = new Date();
-  const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `credit-control_${stamp}.json`;
+  // Hoy: si hay mínimos que vencen antes del primer cobro, se usa lo apartado
+  const urgentBeforeFirst = events.some(e=>e.issued && e.amount>0.5 && e.due<first);
+  if(first>t0 && (urgentBeforeFirst || reserve>0)) process(t0, first, 0, 'Hoy');
+  pays.forEach((d,k)=>process(d, pays[k+1]||addDays(d,7), W, null));
+  const shown = rows.slice(0, showWeeks + (rows[0]?.label==='Hoy'?1:0));
+  return {rows:shown, warnings, strat, first};
+}
+
+// ═══════════════════════════════════════════════════════════
+// PERSISTENCIA (Firebase + localStorage)
+// ═══════════════════════════════════════════════════════════
+const FB = typeof firebase !== 'undefined';
+let db = null, loaded = false, lastWriteId = null;
+if(FB){ try{ firebase.initializeApp(firebaseConfig); db = firebase.database(); }catch(e){ console.warn(e); } }
+
+function persist(){
+  state.updatedAt = Date.now();
+  lastWriteId = uid(); state._w = lastWriteId;
+  const json = JSON.stringify(state);
+  try{ localStorage.setItem(LS_KEY, json); }catch(e){}
+  if(db) db.ref(PATH_V2).set(JSON.parse(json)).catch(e=>{ console.warn('Firebase write error', e); toast('⚠️ No se pudo guardar en la nube (quedó guardado local)'); });
+}
+function setConn(online, label){
+  document.getElementById('conn-dot').style.background = online ? 'var(--success)' : 'var(--warn)';
+  document.getElementById('conn-lbl').textContent = label;
+}
+function loadLocal(){
+  try{ const s = localStorage.getItem(LS_KEY); if(s) return normalize(JSON.parse(s)); }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem('cc4_cards')||'null'); if(c&&c.length) return migrateV1({cards:c}); }catch(e){}
+  return emptyState();
+}
+function startOffline(reason){
+  if(loaded) return;
+  loaded = true; state = loadLocal(); setConn(false, reason||'Sin conexión · local'); renderAll();
+}
+function boot(){
+  if(!db){ startOffline('Modo local'); return; }
+  db.ref('.info/connected').on('value', s=>setConn(s.val()===true, s.val()===true ? 'Online · sincronizado' : 'Sin conexión · local'));
+  db.ref(PATH_V2).on('value', snap=>{
+    const v = snap.val();
+    if(!loaded){
+      if(v && v.cards){ loaded = true; state = normalize(v); renderAll(); return; }
+      // primera vez en v2: migrar desde v1
+      db.ref(PATH_V1).once('value').then(s1=>{
+        if(loaded) return; loaded = true;
+        const v1 = s1.val();
+        state = (v1 && v1.cards) ? migrateV1(v1) : loadLocal();
+        persist(); renderAll();
+        if(v1 && v1.cards) toast('✨ Datos migrados a la versión 2 (los originales quedan como respaldo)');
+      }).catch(()=>startOffline());
+      return;
+    }
+    if(!v || v._w===lastWriteId) return;
+    state = normalize(v);
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+    renderAll(); toast('🔄 Datos actualizados por otro usuario');
+  }, err=>{ console.warn(err); startOffline('Sin acceso a la nube · local'); });
+  setTimeout(()=>{ if(!loaded) startOffline('Sin conexión · local'); }, 9000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVEGACIÓN Y RENDER
+// ═══════════════════════════════════════════════════════════
+let currentPage = 'panel';
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click', ()=>showPage(b.dataset.p)));
+function showPage(p){
+  currentPage = p;
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active', el.id==='page-'+p));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active', el.dataset.p===p));
+  renderPage();
+}
+function renderPage(){
+  if(!state) return;
+  ({panel:renderPanel, semanal:renderSemanal, estrategia:renderEstrategia, proyeccion:renderProyeccion, pagos:renderPagos, alertas:renderAlertas})[currentPage]();
+}
+function renderAll(){ if(!state) return; renderPage(); updateAlertDot(); }
+function commit(msg){ persist(); renderAll(); if(msg) toast(msg); }
+function setSetting(k,v){ if(typeof v==='number' && isNaN(v)) v=0; state.settings[k]=v; commit(); }
+
+function ensureCards(el){
+  if(state.cards.length) return true;
+  el.innerHTML = `<div class="empty"><div class="ic">💳</div><p>No hay tarjetas cargadas.</p><p class="small" style="margin-top:6px">Importá tu JSON desde el Panel o agregá una tarjeta.</p></div>`;
+  return false;
+}
+
+// ─── PANEL ───
+function renderPanel(){
+  const cs = activeCards();
+  const totDebt = cs.reduce((s,c)=>s+debtG(c),0);
+  const totLim = cs.reduce((s,c)=>s+limitG(c),0);
+  const cyc = cs.map(c=>cycleInfo(c)).filter(Boolean);
+  const pendMin = cyc.reduce((s,x)=>s+x.pending,0);
+  const overdue = cyc.filter(x=>x.overdue).length;
+  const ch = cs.reduce((a,c)=>{ const m=monthCharges(c,debtG(c)); a.int+=m.int; a.seg+=m.seg; a.fix+=m.fix; a.cons+=m.cons; return a; },{int:0,seg:0,fix:0,cons:0});
+  const uso = totLim>0 ? totDebt/totLim : 0;
+  let freeTxt = '—', freeSub = '';
+  if(cs.length && state.settings.weeklyBudget>0){
+    const cmp = compareStrategies(state.settings.weeklyBudget); const r = cmp.best;
+    if(r.neverEnds){ freeTxt = 'Nunca'; freeSub = 'el presupuesto no alcanza'; }
+    else { const d=new Date(); d.setMonth(d.getMonth()+r.months-1); freeTxt = r.months+' meses'; freeSub = d.toLocaleDateString('es-PY',{month:'long',year:'numeric'}); }
+  }
+  document.getElementById('panel-stats').innerHTML = `
+    <div class="stat"><div class="l">Deuda total</div><div class="v red">${fmtM(totDebt)}</div><div class="s">${fmt(totDebt)}</div></div>
+    <div class="stat"><div class="l">Mínimos pendientes</div><div class="v ${overdue?'red':'blue'}">${fmtM(pendMin)}</div><div class="s">${overdue?`⚠️ ${overdue} vencido(s)`:'del ciclo actual'}</div></div>
+    <div class="stat"><div class="l">Te cuesta por mes</div><div class="v yellow">${fmtM(ch.int+ch.seg+ch.fix)}</div><div class="s">Int ${fmtM(ch.int)} · Seg ${fmtM(ch.seg)} · Banco ${fmtM(ch.fix)}</div></div>
+    <div class="stat"><div class="l">Consumos fijos / mes</div><div class="v">${fmtM(ch.cons)}</div><div class="s">no es deuda, se paga igual</div></div>
+    <div class="stat"><div class="l">Uso de líneas</div><div class="v ${uso>.9?'red':uso>.7?'yellow':'green'}">${Math.round(uso*100)}%</div><div class="s">Disponible ${fmtM(Math.max(0,totLim-totDebt))}</div></div>
+    <div class="stat"><div class="l">Sin deudas en</div><div class="v green">${freeTxt}</div><div class="s">${freeSub} · ${fmtM(state.settings.weeklyBudget)}/sem</div></div>`;
+  const grid = document.getElementById('panel-cards');
+  const list = [...state.cards].sort((a,b)=>(b.active-a.active));
+  grid.innerHTML = list.map(c=>cardHtml(c)).join('') + `<div class="add" onclick="openCard()"><span style="font-size:30px">+</span><span>Agregar tarjeta</span></div>`;
+}
+
+function cardHtml(c){
+  const d = debtG(c), L = limitG(c), u = L>0 ? d/L : 0;
+  const cr = costoReal(c, d);
+  const ch = monthCharges(c, d);
+  const cy = c.active ? cycleInfo(c) : null;
+  const fillCol = u<.6?'var(--success)':u<.9?'var(--warn)':'var(--danger)';
+  const cur = c.currency!=='PYG' ? ` <span class="muted small">(${c.currency} ${nf0.format(c.debt)})</span>` : '';
+  let cycHtml = '';
+  if(cy){
+    const dd = cy.daysToDue;
+    const when = cy.overdue ? `<b class="red">VENCIDO hace ${-dd} día(s)</b>` : cy.pending<0.5 ? `<span class="green">✅ pagado</span>` : `en ${dd} día(s)`;
+    cycHtml = `<div class="cyc ${cy.overdue?'over':''}">
+      <div class="t">Ciclo actual · cierre ${dm(cy.stmt)} · vence ${dm(cy.due)} (${when})</div>
+      <div class="kv"><span class="k">Mínimo ${cy.estimated?'<span class="tag est">estimado</span>':'del extracto'}</span><span class="v">${fmt(cy.minC)}</span></div>
+      <div class="kv"><span class="k">Pagado desde el cierre</span><span class="v green">${fmt(cy.paid)}</span></div>
+      <div class="kv"><span class="k"><b>Falta para el mínimo</b></span><span class="v ${cy.pending>0.5?'red':'green'}"><b>${fmt(cy.pending)}</b></span></div>
+    </div>`;
+  }
+  const nextMin = estMin(c, d + ch.total);
+  return `<div class="card ${c.active?'':'inactive'}">
+    <div class="card-h" style="border-left:4px solid ${esc(c.color)}">
+      <span class="n">${esc(c.name)}${c.active?'':' · baja'}</span>
+      <span class="row" style="gap:4px"><span class="pill w">TAN ${String(c.rate||0).replace('.',',')}%</span><span class="pill ${cr>0.25?'r':''}" title="Costo real anual: TAN + seguro % + cargos si la das de baja">Costo ${pct(cr)}</span></span>
+    </div>
+    <div class="card-b">
+      <div class="kv"><span class="k">Saldo</span><span class="v red">${fmt(d)}${cur}</span></div>
+      <div class="kv"><span class="k">Línea · disponible</span><span class="v">${fmtM(L)} · <span class="green">${fmtM(Math.max(0,L-d))}</span></span></div>
+      <div class="bar"><div style="width:${Math.min(100,u*100)}%;background:${fillCol}"></div></div>
+      <div class="small muted" style="margin-top:-4px">Uso ${Math.round(u*100)}%${d>L?' · <b class="red">⚠️ sobre el límite</b>':''}</div>
+      ${cycHtml}
+      <div class="chg">
+        <div class="kv"><span class="k">Interés / mes</span><span class="v">${fmt(ch.int)}</span></div>
+        ${ch.seg?`<div class="kv"><span class="k">Seguro canc. (${pct(segPct(c),2)} del saldo)</span><span class="v">${fmt(ch.seg)}</span></div>`:''}
+        ${ch.fix?`<div class="kv"><span class="k">Cargos del banco</span><span class="v">${fmt(ch.fix)}</span></div>`:''}
+        ${ch.cons?`<div class="kv"><span class="k">Consumos fijos</span><span class="v muted">${fmt(ch.cons)}</span></div>`:''}
+        ${ch.cu?`<div class="kv"><span class="k">Cuota en curso (${c.cuota.left} rest.)</span><span class="v">${fmt(ch.cu)}</span></div>`:''}
+        <div class="kv"><span class="k">Mínimo estimado próximo mes</span><span class="v blue">${c.active&&d>0?fmt(nextMin):'—'}</span></div>
+        <div class="kv small"><span class="k">% de capital del mínimo ${c.capManual?'(manual)':c.capPct===null?'(por defecto)':'(calibrado)'}</span><span class="v">${pct(capPctOf(c),2)}</span></div>
+      </div>
+      <div class="acts">
+        <button class="btn sm blue" onclick="openStmt('${c.id}')">📄 Extracto</button>
+        <button class="btn sm" onclick="openPay('${c.id}')">💰 Pagar</button>
+        <button class="btn sm" onclick="openCard('${c.id}')">✏️</button>
+        <button class="btn sm" style="flex:0 0 40px" onclick="deleteCard('${c.id}')">🗑️</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── PLAN SEMANAL ───
+function fillSemanalControls(){
+  const S = state.settings;
+  const w = document.getElementById('s-weekly'); if(document.activeElement!==w) w.value = fmtN(S.weeklyBudget);
+  document.getElementById('s-payday').value = S.payday;
+  const r = document.getElementById('s-reserve'); if(document.activeElement!==r) r.value = S.reserve?fmtN(S.reserve):'';
+  document.getElementById('s-strat').value = S.strategy;
+  const np = document.getElementById('s-newp'); if(document.activeElement!==np) np.value = S.newPurchases?fmtN(S.newPurchases):'';
+  document.getElementById('s-newpcard').innerHTML = `<option value="">—</option>` + activeCards().map(c=>`<option value="${c.id}" ${S.newPurchasesCard===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+}
+let _lastPlan = null;
+function renderSemanal(){
+  fillSemanalControls();
+  const el = document.getElementById('semanal-content');
+  if(!ensureCards(el)) return;
+  if(!(state.settings.weeklyBudget>0)){ el.innerHTML = `<div class="empty"><div class="ic">💰</div><p>Ingresá tu presupuesto semanal arriba.</p></div>`; return; }
+  const plan = weeklyPlan(6); _lastPlan = plan;
+  const cmp = compareStrategies(state.settings.weeklyBudget);
+  const C = id => cardById(id);
+  const nm = id => `<span class="cdot" style="background:${esc(C(id).color)}"></span>${esc(C(id).name)}`;
+  let html = '';
+  html += `<div class="info">Estrategia: <b>${SNAMES[plan.strat]}</b>${state.settings.strategy==='auto'?' (elegida automáticamente: es la que menos te cuesta)':''}. Con ${fmt(state.settings.weeklyBudget)} por semana (≈ ${fmt(monthlyBudget())} al mes) quedás sin deudas en <b>${cmp.best.neverEnds?'— (no alcanza)':cmp.best.months+' meses'}</b>.</div>`;
+  const overdue = activeCards().map(c=>({c,cy:cycleInfo(c)})).filter(x=>x.cy&&x.cy.overdue);
+  if(overdue.length) html += `<div class="bad">⚠️ <b>Mínimos vencidos sin pago registrado:</b> ${overdue.map(x=>`${esc(x.c.name)} (vencía ${dm(x.cy.due)}, falta ${fmt(x.cy.pending)})`).join(' · ')}. Si ya los pagaste, registralos en <b>Registrar pagos</b> con la fecha real y el plan se corrige.</div>`;
+  const warnFirst = plan.warnings.filter(w=>w.date<=addDays(plan.first,0));
+  if(warnFirst.length) html += `<div class="note">⏰ No llegás a cubrir con tu cobro a tiempo: ${warnFirst.map(w=>`${esc(C(w.id).name)} vence ${dm(w.due)} (faltan ${fmt(w.amount)})`).join(' · ')}. Pagalos antes con plata que tengas o cargala en “Plata apartada hoy”.</div>`;
+  const shorts = plan.rows.filter(r=>r.shortReq>1);
+  if(shorts.length) html += `<div class="bad">El presupuesto semanal no alcanza para todos los mínimos que vienen (faltan ≈ ${fmt(Math.max(...shorts.map(r=>r.shortReq)))}). Subí el presupuesto o hablá con el banco antes del vencimiento.</div>`;
+
+  plan.rows.forEach((r,i)=>{
+    const isNow = i===0;
+    const items = r.items.slice().sort((a,b)=> (a.kind===b.kind?0:a.kind==='min'?-1:1) || ((a.due||0)-(b.due||0)));
+    html += `<div class="week ${isNow?'now':''}">
+      <div class="week-h"><span class="d">${r.label?'📍 Hoy ('+dm(r.date)+')':(isNow?'📍 ':'')+'Cobro '+wdm(r.date)}</span>
+        <span class="small muted">${r.label?'con lo apartado':'Entra '+fmt(r.inflow)} · pagás <b class="mono">${fmt(r.totalPaid)}</b>${r.reserve>0.5?` · apartás <b class="mono">${fmt(r.reserve)}</b>`:''}</span>
+        ${(isNow && r.items.length) || (i===1 && !plan.rows[0].items.length && r.items.length)?`<button class="btn sm green no-print" onclick="openPay(null,true)">Registrar estos pagos</button>`:''}
+      </div>
+      <div class="week-b">
+        ${items.length?items.map(it=>`<div class="wi">${nm(it.id)}
+          ${it.kind==='min'?`<span class="tag ${it.late?'late':'min'}">${it.late?'Mínimo VENCIDO':'Mínimo'} · vence ${dm(it.due)}</span>${it.est?'<span class="tag est">estimado</span>':''}`:'<span class="tag extra">Extra</span>'}
+          <span class="amt">${fmt(it.amt)}</span></div>`).join(''):'<div class="wi muted">Nada para pagar esta semana.</div>'}
+        ${r.reserve>0.5?`<div class="wi"><span class="tag res">Apartar</span><span class="muted small">para los mínimos de los próximos cierres (no se pueden pagar antes de que cierre el extracto)</span><span class="amt">${fmt(r.reserve)}</span></div>`:''}
+      </div></div>`;
+  });
+  // total por tarjeta
+  const tot = {};
+  plan.rows.forEach(r=>r.items.forEach(it=>{ tot[it.id]=tot[it.id]||{min:0,extra:0}; tot[it.id][it.kind]+=it.amt; }));
+  const ids = activeCards().map(c=>c.id).filter(id=>tot[id]);
+  html += `<div class="sub-title">Total por tarjeta en estas ${plan.rows.length} semanas</div>
+  <div class="tw"><table class="t"><thead><tr><th>Tarjeta</th><th class="n">Saldo hoy</th><th class="n">Mínimos</th><th class="n">Extra</th><th class="n">Total</th></tr></thead><tbody>
+  ${ids.map(id=>`<tr><td>${nm(id)}</td><td class="n red">${fmt(debtG(C(id)))}</td><td class="n">${fmt(tot[id].min)}</td><td class="n green">${fmt(tot[id].extra)}</td><td class="n"><b>${fmt(tot[id].min+tot[id].extra)}</b></td></tr>`).join('')}
+  </tbody><tfoot><tr><td>Total</td><td class="n">${fmt(activeCards().reduce((s,c)=>s+debtG(c),0))}</td><td class="n">${fmt(ids.reduce((s,id)=>s+tot[id].min,0))}</td><td class="n">${fmt(ids.reduce((s,id)=>s+tot[id].extra,0))}</td><td class="n">${fmt(ids.reduce((s,id)=>s+tot[id].min+tot[id].extra,0))}</td></tr></tfoot></table></div>
+  <p class="small muted" style="margin-top:8px;line-height:1.5">Los mínimos <span class="tag est">estimados</span> se calculan con la fórmula de cada banco ajustada con tu último extracto. Cuando llegue el extracto real, cargalo con 📄 en el Panel y el plan se recalcula. Si el banco calcula intereses por saldo diario, pagar apenas cobrás te ahorra un poco más.</p>`;
+  el.innerHTML = html;
+}
+
+// ─── ESTRATEGIA ───
+function renderEstrategia(){
+  const el = document.getElementById('estrategia-content');
+  if(!ensureCards(el)) return;
+  const W = state.settings.weeklyBudget;
+  const cmp = compareStrategies(W);
+  const sel = effectiveStrategy();
+  let html = `<div class="info">Comparación con tu presupuesto de <b>${fmt(W)}</b> por semana (≈ ${fmt(monthlyBudget())}/mes). “Costo total” = intereses + seguros de cancelación + cargos del banco hasta quedar sin deuda. Tocá una para usarla en el plan.</div>
+  <div class="scmp">${cmp.res.map(r=>`<div class="sc ${r===cmp.best?'best':''} ${r.strat===sel?'sel':''}" onclick="setSetting('strategy','${r.strat}')">
+    <div class="nm">${SNAMES[r.strat]}</div>
+    <div class="c">${r.neverEnds?'No termina':fmt(r.totalCost)}</div>
+    <div class="small muted">${r.neverEnds?'el presupuesto no alcanza':r.months+' meses'}</div>
+    ${r===cmp.best?'<div class="small green" style="font-weight:700;margin-top:4px">✅ LA MÁS BARATA</div>':''}
+  </div>`).join('')}
+  <div class="sc ${state.settings.strategy==='auto'?'sel':''}" onclick="setSetting('strategy','auto')"><div class="nm">✨ Automática</div><div class="small muted" style="margin-top:4px">Usa siempre la más barata según tus datos del momento.</div></div></div>
+  <div class="info">${SDESC[sel]}</div>`;
+  const cs = activeCards().filter(c=>debtG(c)>0.5);
+  const bal = {}; cs.forEach(c=>bal[c.id]=debtG(c));
+  const order = orderForExtra(sel==='proportional'?'avalanche':sel, cs, bal);
+  html += `<div class="sub-title">Orden para el dinero extra</div>
+  <div class="tw"><table class="t"><thead><tr><th>#</th><th>Tarjeta</th><th class="n">Saldo</th><th class="n">TAN</th><th class="n">Seguro (anual)</th><th class="n">Costo real</th><th class="n">Te cuesta / mes</th><th class="n">Mínimo pendiente</th></tr></thead><tbody>
+  ${order.map((id,i)=>{ const c=cardById(id), d=bal[id], ch=monthCharges(c,d), cy=cycleInfo(c);
+    return `<tr><td>${i+1}</td><td><span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}${c.closeAtZero?' <span class="tag extra">baja al cancelar</span>':''}</td>
+    <td class="n red">${fmt(d)}</td><td class="n">${String(c.rate).replace('.',',')}%</td><td class="n">${pct(segPct(c)*12)}</td><td class="n"><b>${pct(costoReal(c,d))}</b></td>
+    <td class="n">${fmt(ch.int+ch.seg+ch.fix)}</td><td class="n">${cy?fmt(cy.pending):'—'}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <div class="note" style="margin-top:12px">💡 El <b>seguro de cancelación de deuda</b> de varios bancos es un % del saldo: funciona como una tasa extra que se suma a la TAN. Por eso el “costo real” puede ser varios puntos más alto que la TAN. Si vas a dar de baja una tarjeta cuando la canceles, marcalo en ✏️ y sus cargos fijos también cuentan.</div>
+  <div class="sub-title">Cómo decide el plan</div>
+  <div class="box small" style="line-height:1.7">
+    1. <b>Primero, los mínimos</b> de los extractos ya emitidos, en orden de vencimiento. Nunca dejar de pagar el mínimo: genera interés moratorio y punitorio.<br>
+    2. <b>Después, aparta</b> lo necesario para los mínimos que vienen. El mínimo de un extracto solo se puede pagar después de su cierre, y como casi todas tus tarjetas vencen entre el 3 y el 10, hay que ir guardando en las semanas anteriores.<br>
+    3. <b>El resto va como extra</b> a la primera tarjeta de la lista de arriba, hasta cancelarla; después a la segunda, y así.
+  </div>`;
+  el.innerHTML = html;
+}
+
+// ─── PROYECCIÓN ───
+function resetSlider(){ const s=document.getElementById('p-slider'); s.value=state.settings.weeklyBudget; renderProyeccion(); }
+function renderProyeccion(){
+  const el = document.getElementById('proyeccion-content');
+  if(!ensureCards(el)) return;
+  const sl = document.getElementById('p-slider');
+  if(!sl._init){ sl.value = state.settings.weeklyBudget||DEFAULT_WEEKLY; sl._init=true; }
+  const W = +sl.value;
+  document.getElementById('p-val').textContent = fmt(W)+' / sem';
+  const ps = document.getElementById('p-strat').value;
+  const cmp = compareStrategies(W);
+  const r = ps==='auto' ? cmp.best : cmp.res.find(x=>x.strat===ps);
+  const cs = activeCards();
+  const start = cs.reduce((s,c)=>s+debtG(c),0);
+  const end = new Date(); end.setMonth(end.getMonth()+r.months-1);
+  let html = '';
+  if(r.neverEnds) html += `<div class="bad">Con ${fmt(W)} por semana la deuda <b>no se termina de pagar</b>: lo que entra no cubre intereses, seguros, cargos y consumos fijos. Probá un monto mayor.</div>`;
+  if(r.shortMonths) html += `<div class="note">En ${r.shortMonths} mes(es) el presupuesto no alcanza para los mínimos estimados.</div>`;
+  html += `<div class="stats">
+    <div class="stat"><div class="l">Meses</div><div class="v blue">${r.neverEnds?'—':r.months}</div><div class="s">${r.neverEnds?'':end.toLocaleDateString('es-PY',{month:'long',year:'numeric'})}</div></div>
+    <div class="stat"><div class="l">Intereses</div><div class="v red">${fmtM(r.totalInt)}</div><div class="s">${fmt(r.totalInt)}</div></div>
+    <div class="stat"><div class="l">Seguros canc. deuda</div><div class="v yellow">${fmtM(r.totalSeg)}</div><div class="s">${fmt(r.totalSeg)}</div></div>
+    <div class="stat"><div class="l">Cargos del banco</div><div class="v yellow">${fmtM(r.totalFix)}</div><div class="s">${fmt(r.totalFix)}</div></div>
+    <div class="stat"><div class="l">Costo total</div><div class="v red">${fmtM(r.totalCost)}</div><div class="s">${SNAMES[r.strat]}</div></div>
+    <div class="stat"><div class="l">Deuda hoy</div><div class="v">${fmtM(start)}</div><div class="s">${fmt(start)}</div></div>
+  </div>`;
+  // escenarios
+  const scen = [W-500000, W, W+500000, W+1000000].filter(x=>x>0);
+  html += `<div class="sub-title">Cuánto cambia según lo que pagues por semana</div><div class="tw"><table class="t"><thead><tr><th>Por semana</th><th class="n">Por mes</th><th class="n">Meses</th><th class="n">Costo total</th><th class="n">Diferencia vs. actual</th></tr></thead><tbody>
+  ${scen.map(w=>{ const x=compareStrategies(w).best; const base=compareStrategies(state.settings.weeklyBudget).best; return `<tr><td class="mono">${fmt(w)}${w===state.settings.weeklyBudget?' ← actual':''}</td><td class="n">${fmt(monthlyBudget(w))}</td><td class="n">${x.neverEnds?'—':x.months}</td><td class="n">${x.neverEnds?'—':fmt(x.totalCost)}</td><td class="n ${x.totalCost<base.totalCost?'green':'red'}">${(x.neverEnds||base.neverEnds)?'—':(x.totalCost<=base.totalCost?'ahorrás ':'pagás ')+fmt(Math.abs(base.totalCost-x.totalCost))}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+  // por tarjeta
+  html += `<div class="sub-title">Cuándo se cancela cada tarjeta</div><div class="tw"><table class="t"><thead><tr><th>Tarjeta</th><th class="n">Saldo hoy</th><th class="n">Mes</th><th>Fecha aprox.</th><th class="n">Intereses</th><th class="n">Seguro</th><th class="n">Cargos banco</th></tr></thead><tbody>
+  ${cs.filter(c=>debtG(c)>0.5).map(c=>{ const a=r.acc[c.id]; const d=new Date(); if(a.done) d.setMonth(d.getMonth()+a.done-1);
+    return `<tr><td><span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}</td><td class="n red">${fmt(debtG(c))}</td><td class="n">${a.done||'—'}</td><td>${a.done?d.toLocaleDateString('es-PY',{month:'short',year:'numeric'}):'—'}</td><td class="n">${fmt(a.int)}</td><td class="n">${fmt(a.seg)}</td><td class="n">${fmt(a.fix)}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+  // gráfico
+  const hist = r.history; const step = Math.max(1, Math.ceil(hist.length/60)); const pts = hist.filter((_,i)=>i%step===0);
+  const peak = Math.max(start, ...hist.map(h=>h.total)) || 1;
+  html += `<div class="sub-title">Deuda total mes a mes</div><div class="box"><div class="chart">${pts.map(h=>`<div class="b" title="Mes ${h.month}: ${fmt(h.total)}"><div class="f" style="height:${Math.max(1,h.total/peak*100)}%"></div>${pts.length<=30?`<div class="lb">${monthLabel(h.month-1)}</div>`:''}</div>`).join('')}</div></div>`;
+  // tabla mensual
+  const show = cs.filter(c=>debtG(c)>0.5);
+  html += `<div class="sub-title">Pago y saldo por mes</div><div class="tw"><table class="t"><thead><tr><th>Mes</th>${show.map(c=>`<th class="n">${esc(c.name.slice(0,14))}</th>`).join('')}<th class="n">Saldo total</th></tr></thead><tbody>
+  ${hist.slice(0,36).map(h=>`<tr><td>${monthLabel(h.month-1)}</td>${show.map(c=>`<td class="n" title="Saldo ${fmt(h.bal[c.id])}">${h.pay[c.id]>0.5?fmtN(h.pay[c.id]):'—'}<div class="small ${h.bal[c.id]<1?'green':'muted'}">${h.bal[c.id]<1?'✓':fmtN(h.bal[c.id])}</div></td>`).join('')}<td class="n red">${fmtN(h.total)}</td></tr>`).join('')}
+  </tbody></table></div><p class="small muted" style="margin-top:6px">Arriba: lo que se paga ese mes. Abajo, en gris: saldo que queda.</p>`;
+  el.innerHTML = html;
+}
+
+// ─── PAGOS ───
+function renderPagos(){
+  const el = document.getElementById('pagos-content');
+  const ps = [...state.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!ps.length){ el.innerHTML = `<div class="empty"><div class="ic">🧾</div><p>Todavía no registraste pagos.</p></div>`; return; }
+  el.innerHTML = `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Tarjeta</th><th class="n">Monto</th><th>Nota</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>{ const c=cardById(p.cardId); return `<tr><td>${dm(parseYmd(p.date))}/${p.date.slice(0,4)}</td><td>${c?`<span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}`:'<span class="muted">(tarjeta eliminada)</span>'}</td><td class="n">${fmt(p.amount)}</td><td class="small muted">${esc(p.note)}</td><td><button class="btn sm" onclick="deletePayment('${p.id}')">Deshacer</button></td></tr>`; }).join('')}
+  </tbody></table></div><p class="small muted" style="margin-top:6px">“Deshacer” borra el pago y vuelve a sumar el monto al saldo de la tarjeta.</p>`;
+}
+function deletePayment(id){
+  const p = state.payments.find(x=>x.id===id); if(!p) return;
+  if(!confirm(`¿Deshacer el pago de ${fmt(p.amount)}? El monto vuelve a sumarse al saldo.`)) return;
+  const c = cardById(p.cardId); if(c) c.debt += p.amount;
+  state.payments = state.payments.filter(x=>x.id!==id);
+  commit('↩️ Pago deshecho');
+}
+
+// ─── ALERTAS ───
+function buildAlerts(){
+  const out = [];
+  const t = today0();
+  state.cards.forEach(c=>{
+    const N = esc(c.name);
+    if(!c.active){
+      if(consumos(c)>0) out.push({u:3,cls:'i',ic:'ℹ️',t:`${N} — dada de baja con consumos cargados`,s:`Tiene ${fmt(consumos(c))} de consumos fijos que no se cuentan porque está inactiva. Si se pasaron a otra tarjeta, cargalos allá.`});
+      return;
+    }
+    const cy = cycleInfo(c);
+    if(cy && cy.overdue) out.push({u:0,cls:'u',ic:'🚨',t:`${N} — mínimo vencido el ${dm(cy.due)}`,s:`Falta ${fmt(cy.pending)}. Si ya lo pagaste, registralo con la fecha real. Si no, pagalo hoy para cortar interés moratorio y punitorio.`});
+    else if(cy && cy.pending>0.5 && cy.daysToDue<=7) out.push({u:1,cls:'w',ic:'⏰',t:`${N} — vence en ${cy.daysToDue} día(s) (${dm(cy.due)})`,s:`Falta pagar ${fmt(cy.pending)} del mínimo${cy.estimated?' (estimado)':''}.`});
+    if(debtG(c)>limitG(c)) out.push({u:0,cls:'u',ic:'🔴',t:`${N} — saldo sobre el límite`,s:`Exceso ${fmt(debtG(c)-limitG(c))}. Suele exigirse completo en el pago siguiente.`});
+    if(!c.rate && debtG(c)>0) out.push({u:1,cls:'w',ic:'❓',t:`${N} — TAN en 0%`,s:'Revisá el extracto: si cobra interés, la proyección y el orden de pago van a estar mal.'});
+    if(!c.closeDay || !c.dueDay) out.push({u:2,cls:'w',ic:'📅',t:`${N} — faltan fechas`,s:`Falta ${!c.closeDay?'día de cierre':''}${!c.closeDay&&!c.dueDay?' y ':''}${!c.dueDay?'día de vencimiento':''}. Sin eso, el plan supone fechas aproximadas.`});
+    if(!c.minPay && debtG(c)>0) out.push({u:2,cls:'w',ic:'🧮',t:`${N} — sin pago mínimo del extracto`,s:`Se está usando un mínimo estimado con ${pct(capPctOf(c))} de capital. Cargá el extracto para calibrarlo.`});
+    else if(c.minPay && debtG(c)>0 && G(c,c.minPay) < debtG(c)*0.02) out.push({u:2,cls:'w',ic:'🧮',t:`${N} — el mínimo parece desactualizado`,s:`${fmt(G(c,c.minPay))} es menos del 2% del saldo (${fmt(debtG(c))}). Cargá el último extracto.`});
+    if(c.minPay && !minIsCurrent(c)) out.push({u:2,cls:'i',ic:'📄',t:`${N} — cargá el extracto nuevo`,s:`Ya cerró el extracto del ${dm(currentStatementDate(c))}. Mientras tanto se usa un mínimo estimado.`});
+    c.gastos.filter(g=>g.type==='fijo' && /anual/i.test(g.name) && !/\/\s*12|mensual/i.test(g.name)).forEach(g=>{
+      out.push({u:2,cls:'w',ic:'❓',t:`${N} — “${esc(g.name)}” de ${fmt(G(c,g.amount))}: ¿es por mes o por año?`,s:'Si se cobra una vez al año, dividilo por 12 en ✏️ (si no, el costo de esta tarjeta queda inflado).'});
+    });
+  });
+  if(state.settings.weeklyBudget>0 && activeCards().length){
+    const r = compareStrategies(state.settings.weeklyBudget).best;
+    if(r.neverEnds) out.push({u:0,cls:'u',ic:'📉',t:'El presupuesto no alcanza para bajar la deuda',s:'Lo que pagás no cubre intereses, seguros, cargos y consumos fijos. La deuda va a crecer.'});
+  }
+  return out.sort((a,b)=>a.u-b.u);
+}
+function updateAlertDot(){ document.getElementById('alert-dot').style.display = buildAlerts().some(a=>a.u<=1) ? 'block' : 'none'; }
+function renderAlertas(){
+  const el = document.getElementById('alertas-content');
+  if(!ensureCards(el)) return;
+  const al = buildAlerts();
+  el.innerHTML = al.length ? al.map(a=>`<div class="al ${a.cls}"><span class="ic">${a.ic}</span><div><div class="tt">${a.t}</div><div class="ss">${a.s}</div></div></div>`).join('') : `<div class="okbox">✅ Sin alertas.</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALES
+// ═══════════════════════════════════════════════════════════
+function openOv(id){ document.getElementById(id).classList.add('open'); }
+function closeOv(id){ document.getElementById(id).classList.remove('open'); }
+const $ = id => document.getElementById(id);
+const setNum = (id,v) => { $(id).value = (v===null||v===undefined||v===''||isNaN(v)||v===0) ? '' : fmtN(v); };
+
+// ─── Tarjeta ───
+let editId = null, gRows = [];
+function openCard(id){
+  editId = id||null;
+  const c = id ? cardById(id) : null;
+  $('card-title').textContent = c ? 'Editar tarjeta' : 'Nueva tarjeta';
+  $('f-name').value = c?.name||'';
+  $('f-color').value = c?.color || COLORS[state.cards.length%COLORS.length];
+  setNum('f-limit', c?.limit); setNum('f-debt', c?.debt);
+  $('f-rate').value = c ? String(c.rate||'').replace('.',',') : '';
+  $('f-currency').value = c?.currency||'PYG';
+  $('f-fx').value = c?.fx ? String(c.fx).replace('.',',') : '';
+  $('f-active').value = c ? (c.active?'1':'0') : '1';
+  $('f-close').value = c?.closeDay||''; $('f-due').value = c?.dueDay||'';
+  $('f-stmt').value = c?.statementDate||'';
+  setNum('f-min', c?.minPay); setNum('f-int', c?.lastInterest);
+  $('f-cap').value = c?.capManual && c.capPct!==null ? String((c.capPct*100).toFixed(2)).replace('.',',') : '';
+  setNum('f-cuota', c?.cuota?.amount); $('f-cuotaleft').value = c?.cuota?.left||'';
+  $('f-cz').value = c?.closeAtZero ? '1':'0';
+  gRows = (c?.gastos||[]).map(g=>({...g, shown: g.type==='pct' ? Math.round(g.pct*(c.debt||0)) : g.amount}));
+  renderGRows();
+  openOv('ov-card');
+}
+function renderGRows(){
+  $('f-gastos').innerHTML = gRows.map((g,i)=>`<div class="gr">
+    <input placeholder="Nombre" value="${esc(g.name)}" oninput="gRows[${i}].name=this.value">
+    <input class="num" placeholder="Monto" inputmode="numeric" value="${g.shown?fmtN(g.shown):''}" oninput="fmtInput(this);gRows[${i}].shown=parseNum(this.value)||0">
+    <select onchange="gRows[${i}].type=this.value">${Object.entries(GTYPES).map(([k,v])=>`<option value="${k}" ${g.type===k?'selected':''}>${v}</option>`).join('')}</select>
+    <button class="rm" onclick="gRows.splice(${i},1);renderGRows()">×</button></div>`).join('') || '<div class="small muted" style="margin-bottom:6px">Sin cargos.</div>';
+}
+function addGasto(){ gRows.push({id:'g'+uid(), name:'', amount:0, shown:0, type:'consumo', pct:0}); renderGRows(); }
+function saveCard(){
+  const name = $('f-name').value.trim();
+  const limit = parseNum($('f-limit').value), debt = parseNum($('f-debt').value)||0;
+  if(!name || isNaN(limit)){ toast('⚠️ Completá nombre y línea de crédito'); return; }
+  const c = editId ? cardById(editId) : {id:'c'+uid(), statements:[]};
+  Object.assign(c, {
+    name, color:$('f-color').value, limit, debt,
+    rate: parseFloat(($('f-rate').value||'0').replace(',','.'))||0,
+    currency:$('f-currency').value, fx: parseFloat(($('f-fx').value||'0').replace(/\./g,'').replace(',','.'))||0,
+    active: $('f-active').value==='1',
+    closeDay: parseInt($('f-close').value)||null, dueDay: parseInt($('f-due').value)||null,
+    statementDate: $('f-stmt').value||null,
+    minPay: isNaN(parseNum($('f-min').value)) ? null : parseNum($('f-min').value),
+    lastInterest: parseNum($('f-int').value)||0,
+    cuota: {amount: parseNum($('f-cuota').value)||0, left: parseInt($('f-cuotaleft').value)||0},
+    closeAtZero: $('f-cz').value==='1',
+    gastos: gRows.filter(g=>g.name.trim()).map(g=>({id:g.id||'g'+uid(), name:g.name.trim(), type:g.type,
+      amount: g.type==='pct' ? 0 : (g.shown||0),
+      pct: g.type==='pct' ? (debt>0 ? (g.shown||0)/debt : g.pct||0) : 0 })),
+  });
+  const capTxt = $('f-cap').value.trim();
+  if(capTxt){ c.capManual = true; c.capPct = parseFloat(capTxt.replace(',','.'))/100; } else { c.capManual = false; c.capPct = null; }
+  if(!editId) state.cards.push(c);
+  const norm = normalize({...state, cards:state.cards}); state.cards = norm.cards;
+  closeOv('ov-card');
+  commit(editId ? '✅ Tarjeta actualizada' : '✅ Tarjeta agregada');
+}
+function deleteCard(id){
+  const c = cardById(id);
+  if(!confirm(`¿Eliminar "${c.name}"? Si solo dejó de usarse, mejor marcala como “dada de baja” en ✏️.`)) return;
+  state.cards = state.cards.filter(x=>x.id!==id);
+  commit('🗑️ Tarjeta eliminada');
+}
+
+// ─── Extracto ───
+let stmtId = null;
+function openStmt(id){
+  stmtId = id; const c = cardById(id);
+  $('stmt-title').textContent = 'Extracto · ' + c.name;
+  $('x-date').value = ymd(c.closeDay ? lastClose(c, today0()) : today0());
+  setNum('x-saldo', null); setNum('x-min', null); setNum('x-int', null); setNum('x-seg', null); setNum('x-limit', c.limit);
+  openOv('ov-stmt');
+}
+function saveStmt(){
+  const c = cardById(stmtId);
+  const saldo = parseNum($('x-saldo').value), min = parseNum($('x-min').value);
+  if(isNaN(saldo) || isNaN(min)){ toast('⚠️ Cargá al menos el saldo y el pago mínimo'); return; }
+  const date = $('x-date').value || ymd(today0());
+  const paidAfter = state.payments.filter(p=>p.cardId===c.id && p.date>=date).reduce((s,p)=>s+p.amount,0);
+  c.debt = Math.max(0, saldo - paidAfter);
+  c.minPay = min; c.statementDate = date;
+  const intv = parseNum($('x-int').value); c.lastInterest = isNaN(intv) ? 0 : intv;
+  const lim = parseNum($('x-limit').value); if(!isNaN(lim)) c.limit = lim;
+  const seg = parseNum($('x-seg').value);
+  if(!isNaN(seg) && saldo>0){
+    let g = c.gastos.find(x=>x.type==='pct') || c.gastos.find(x=>/canc/i.test(x.name));
+    if(!g){ g = {id:'g'+uid(), name:'Seg. canc. Deuda', amount:0, type:'pct', pct:0}; c.gastos.push(g); }
+    g.type='pct'; g.amount=0; g.pct = seg/saldo;
+  }
+  c.statements = [...(c.statements||[]), {date, saldo, min, interest:c.lastInterest}].slice(-12);
+  c.capManual = false; calibrate(c);
+  closeOv('ov-stmt');
+  commit(`✅ Extracto cargado · % de capital del mínimo: ${pct(capPctOf(c),2)}`);
+}
+
+// ─── Pagos ───
+let payVals = {};
+function openPay(cardId, fromPlan){
+  $('pay-date').value = ymd(today0());
+  payVals = {};
+  if(fromPlan) { fillPayFromPlan(true); }
+  else if(cardId){ const cy = cycleInfo(cardById(cardId)); payVals[cardId] = cy ? Math.round(cy.pending) : 0; renderPayRows(); }
+  else renderPayRows();
+  setNum('pay-reserve', state.settings.reserve);
+  openOv('ov-pay');
+}
+function fillPayFromPlan(silent){
+  const plan = weeklyPlan(2); const r = plan.rows.find(x=>x.items.length) || plan.rows[0];
+  payVals = {}; if(r) r.items.forEach(it=>payVals[it.id]=(payVals[it.id]||0)+Math.round(it.amt));
+  renderPayRows();
+  if(r) setNum('pay-reserve', Math.round(r.reserve));
+  if(!silent) toast('⚡ Cargado el plan de esta semana');
+}
+function fillPay(v){ payVals = v; renderPayRows(); }
+function renderPayRows(){
+  $('pay-rows').innerHTML = activeCards().map(c=>{ const cy=cycleInfo(c);
+    return `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--border);">
+      <div style="flex:1;min-width:160px"><div style="font-weight:600"><span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}</div>
+      <div class="small muted">Saldo ${fmt(debtG(c))}${cy?` · falta mínimo ${fmt(cy.pending)} (vence ${dm(cy.due)})`:''}</div></div>
+      ${cy&&cy.pending>0.5?`<button class="btn sm" onclick="payVals['${c.id}']=${Math.round(cy.pending)};renderPayRows()">Mín</button>`:''}
+      <input class="num" style="width:150px" inputmode="numeric" value="${payVals[c.id]?fmtN(payVals[c.id]):''}" placeholder="0" oninput="fmtInput(this);payVals['${c.id}']=parseNum(this.value)||0;updPayTotal()">
+    </div>`; }).join('');
+  updPayTotal();
+}
+function updPayTotal(){ $('pay-total').textContent = fmt(Object.values(payVals).reduce((s,v)=>s+(v||0),0)); }
+function confirmPay(){
+  const date = $('pay-date').value || ymd(today0());
+  const entries = Object.entries(payVals).filter(([,v])=>v>0);
+  const res = parseNum($('pay-reserve').value);
+  if(!entries.length && isNaN(res)){ toast('⚠️ No ingresaste montos'); return; }
+  entries.forEach(([id,v])=>{
+    const c = cardById(id); if(!c) return;
+    const amt = Math.min(v, c.debt);
+    state.payments.push({id:'p'+uid(), date, cardId:id, amount:amt, note:''});
+    c.debt = Math.max(0, c.debt - amt);
+  });
+  if(!isNaN(res)) state.settings.reserve = res;
+  closeOv('ov-pay');
+  commit(`✅ ${entries.length} pago(s) registrados · ${fmt(entries.reduce((s,[,v])=>s+v,0))}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORTAR / IMPORTAR
+// ═══════════════════════════════════════════════════════════
+function exportJSON(){
+  const payload = {app:'credit-control', version:2, exportedAt:new Date().toISOString(), ...state};
+  delete payload._w;
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `credit-control_${ymd(d)}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.json`;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
   toast('⬇️ Respaldo descargado');
 }
-
-function importJSON(input) {
-  const file = input.files && input.files[0];
-  input.value = ''; // permite volver a elegir el mismo archivo
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    let data;
-    try { data = JSON.parse(e.target.result); }
-    catch(err) { toast('⚠️ El archivo no es un JSON válido'); return; }
-    // Acepta el formato exportado o un array de tarjetas suelto
-    const inCards = Array.isArray(data) ? data : data.cards;
-    if(!Array.isArray(inCards) || !inCards.length) { toast('⚠️ El JSON no tiene tarjetas'); return; }
-    const bad = inCards.find(c => !c || typeof c.name!=='string' || isNaN(Number(c.limit)) || isNaN(Number(c.debt)));
-    if(bad) { toast('⚠️ Hay tarjetas sin nombre, límite o deuda válidos'); return; }
-    const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('es-PY') : 'fecha desconocida';
-    if(!confirm(`Importar ${inCards.length} tarjeta(s) del respaldo (${when})?\n\nEsto REEMPLAZA los datos actuales para todos los usuarios sincronizados. Te recomendamos descargar un respaldo antes.`)) return;
-    cards = inCards.map(c => ({
-      name: c.name.trim(), rate: Number(c.rate)||0, limit: Number(c.limit), debt: Number(c.debt),
-      currency: c.currency||'PYG', color: c.color||null,
-      closeDay: c.closeDay||null, dueDay: c.dueDay||null, minPay: Number(c.minPay)||null,
-      gastos: Array.isArray(c.gastos) ? c.gastos.filter(g=>g&&g.name).map(g=>({name:String(g.name), amount:Number(g.amount)||0})) : []
-    }));
-    if(!Array.isArray(data)) {
-      if(data.budget !== undefined) budget = Number(data.budget)||0;
-      if(data.strategy && SNAMES[data.strategy]) strategy = data.strategy;
-      if(data.planDePago && typeof data.planDePago==='object') ppAmounts = {...data.planDePago};
-    }
-    const bi = document.getElementById('budget-input'); if(bi) bi.value = budget ? fmtInput(budget) : '';
-    save();
-    renderDashboard();
-    const activePage = document.querySelector('.page.active')?.id;
-    if(activePage && activePage!=='page-dashboard') showPage(activePage.replace('page-',''), document.querySelector('.tab.active'));
-    toast(`✅ ${cards.length} tarjetas importadas`);
+function importJSON(input){
+  const f = input.files?.[0]; input.value=''; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = e=>{
+    let d; try{ d = JSON.parse(e.target.result); }catch(err){ toast('⚠️ El archivo no es un JSON válido'); return; }
+    const isV2 = d && d.version===2 && d.settings;
+    const cards = Array.isArray(d) ? d : d.cards;
+    if(!Array.isArray(cards) || !cards.length){ toast('⚠️ El JSON no tiene tarjetas'); return; }
+    if(!confirm(`Importar ${cards.length} tarjeta(s)${d.exportedAt?' del '+new Date(d.exportedAt).toLocaleString('es-PY'):''}?\n\nReemplaza los datos actuales para todos los que usan la app. Conviene descargar un respaldo antes.`)) return;
+    state = isV2 ? normalize(d) : migrateV1(Array.isArray(d)?{cards:d}:d);
+    commit(`✅ ${state.cards.length} tarjetas importadas${isV2?'':' (convertidas a v2: revisá los tipos de cargo en ✏️)'}`);
   };
-  reader.readAsText(file);
+  rd.readAsText(f);
 }
 
-// ════════════════════════════════════════
-// CONNECTION STATUS
-// ════════════════════════════════════════
-firebase.database().ref('.info/connected').on('value', snap => {
-  const online = snap.val() === true;
-  const dot = document.getElementById('conn-dot');
-  const lbl = document.getElementById('conn-lbl');
-  if(dot) dot.style.background = online ? 'var(--success)' : 'var(--warn)';
-  if(lbl) lbl.textContent = online ? '🟢 Online · sincronizado' : '🟡 Sin conexión · local';
-});
-
-function toast(msg) {
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2800);
-}
-const monthlyRate = c => (c.rate||0)/100/12;
-const monthlyGastos = c => (c.gastos||[]).reduce((s,g)=>s+(g.amount||0),0);
-const colorFill = p => p<.6?'var(--success)':p<.9?'var(--warn)':'var(--danger)';
-function daysUntil(day) {
-  const now=new Date();
-  let d=new Date(now.getFullYear(),now.getMonth(),day);
-  if(d<=now) d=new Date(now.getFullYear(),now.getMonth()+1,day);
-  return Math.ceil((d-now)/864e5);
-}
-
-// ════════════════════════════════════════
-// NAVIGATION
-// ════════════════════════════════════════
-function showPage(p,btn) {
-  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
-  document.getElementById('page-'+p).classList.add('active');
-  if(btn) btn.classList.add('active');
-  if(p==='strategy')   renderStrategy();
-  if(p==='projection') renderProjection();
-  if(p==='simulator')  renderSim();
-  if(p==='alerts')     renderAlerts();
-  if(p==='planpago')   renderPlanPago();
-  if(p==='resumen')    renderResumen();
-}
-
-// ════════════════════════════════════════
-// DASHBOARD
-// ════════════════════════════════════════
-function renderDashboard() { renderSummary(); renderCards(); updateAlertDot(); }
-
-function renderSummary() {
-  const totalDebt  = cards.reduce((s,c)=>s+c.debt,0);
-  const totalLimit = cards.reduce((s,c)=>s+c.limit,0);
-  // Disponible = sum of max(0, límite - deuda) per card. Overcredit cards contribute 0.
-  const totalAvail = cards.reduce((s,c)=>s+Math.max(0,c.limit-c.debt),0);
-  const totalInt   = cards.reduce((s,c)=>s+c.debt*monthlyRate(c),0);
-  const totalGastos= cards.reduce((s,c)=>s+monthlyGastos(c),0);
-  const totalCharges = totalInt + totalGastos; // what will be added this month
-  const uso = totalLimit>0?totalDebt/totalLimit:0;
-  document.getElementById('summary-bar').innerHTML=`
-    <div class="stat-card"><div class="lbl">Deuda Total</div><div class="val red">${fmtM(totalDebt)}</div><div class="sub">${fmt(totalDebt)}</div></div>
-    <div class="stat-card"><div class="lbl">Disponible Total</div><div class="val green">${fmtM(totalAvail)}</div><div class="sub">Límite: ${fmt(totalLimit)}</div></div>
-    <div class="stat-card"><div class="lbl">Cargos del Mes</div><div class="val yellow">${fmtM(totalCharges)}</div><div class="sub">Int: ${fmtM(totalInt)} + Gastos: ${fmtM(totalGastos)}</div></div>
-    <div class="stat-card"><div class="lbl">Tarjetas</div><div class="val">${cards.length}</div><div class="sub">&nbsp;</div></div>
-    <div class="stat-card"><div class="lbl">Uso Total</div><div class="val ${uso>.9?'red':uso>.7?'yellow':'green'}">${Math.round(uso*100)}%</div><div class="sub">${uso>.9?'⚠️ Muy alto':uso>.7?'Moderado':'Saludable'}</div></div>
-  `;
-}
-
-function renderCards() {
-  const grid=document.getElementById('cards-grid');
-  grid.innerHTML='';
-  cards.forEach((c,i)=>{
-    const avail=Math.max(0,c.limit-c.debt);
-    const overLimit=c.debt>c.limit;
-    const pct=c.limit>0?Math.min(c.debt/c.limit,1):0;
-    const monthInt=c.debt*monthlyRate(c);
-    const gastos=monthlyGastos(c);
-    const totalChargesMonth = monthInt + gastos;
-    const color=c.color||COLORS[i%COLORS.length];
-
-    let dateBadges='';
-    if(c.closeDay){const d=daysUntil(c.closeDay);dateBadges+=`<span class="dbadge ${d<=3?'dr':d<=7?'dy':''}">Cierre día ${c.closeDay} (${d}d)</span>`;}
-    if(c.dueDay){const d=daysUntil(c.dueDay);dateBadges+=`<span class="dbadge ${d<=3?'dr':d<=5?'dy':''}">Vence día ${c.dueDay} (${d}d)</span>`;}
-    if(c.minPay) dateBadges+=`<span class="dbadge">Mín: ${fmt(c.minPay,c.currency)}</span>`;
-
-    const gastosHtml=c.gastos&&c.gastos.filter(g=>g.name&&g.amount>0).length
-      ?`<div class="gastos-list">${c.gastos.filter(g=>g.name&&g.amount>0).map(g=>`<div class="gi"><span>${g.name}</span><span>${fmt(g.amount,c.currency)}</span></div>`).join('')}</div>`:'';
-
-    // Monthly projection box
-    const gastoItems = (c.gastos||[]).filter(g=>g.name&&g.amount>0);
-    const mpRows = [
-      monthInt>0?`<div class="mp-row"><span class="mpk">Interés (TAN ${c.rate||0}%)</span><span class="mpv">${fmt(monthInt,c.currency)}</span></div>`:'',
-      ...gastoItems.map(g=>`<div class="mp-row"><span class="mpk">${g.name}</span><span class="mpv">${fmt(g.amount,c.currency)}</span></div>`)
-    ].filter(Boolean).join('');
-
-    const div=document.createElement('div');
-    div.className='tc-card';
-    div.innerHTML=`
-      <div class="card-header" style="border-left:4px solid ${color}">
-        <span class="cname">${c.name}</span>
-        <span class="crate">TAN ${c.rate||0}% a.a.</span>
-      </div>
-      <div class="card-body">
-        <div class="kv"><span class="k">Línea de Crédito</span><span class="v">${fmt(c.limit,c.currency)}</span></div>
-        <div class="kv"><span class="k">Deuda Actual</span><span class="v red">${fmt(c.debt,c.currency)}${overLimit?' ⚠️':''}</span></div>
-        <div class="kv"><span class="k">Disponible</span><span class="v green">${fmt(avail,c.currency)}</span></div>
-        <div class="prog-wrap">
-          <div class="prog-lbl"><span>Uso</span><span>${Math.round(pct*100)}%${overLimit?' ⚠️ sobre límite':''}</span></div>
-          <div class="prog-bar"><div class="prog-fill" style="width:${pct*100}%;background:${colorFill(pct)}"></div></div>
-        </div>
-        ${totalChargesMonth>0?`
-        <div class="month-proj">
-          <div class="month-proj-title">📅 Cargos que se generarán este mes</div>
-          ${mpRows}
-          <div class="mp-total"><span>Total cargos</span><span style="font-family:'JetBrains Mono'">${fmt(totalChargesMonth,c.currency)}</span></div>
-        </div>`:''}
-        ${gastosHtml}
-        ${dateBadges?`<div class="dates-row">${dateBadges}</div>`:''}
-        <div class="card-actions">
-          <button class="btn-sm pay-btn" onclick="openPayModalSingle(${i})">💰 Pagar</button>
-          <button class="btn-sm" onclick="openEditModal(${i})">✏️ Editar</button>
-          <button class="btn-sm" onclick="deleteCard(${i})">🗑️</button>
-        </div>
-      </div>`;
-    grid.appendChild(div);
-  });
-  const add=document.createElement('div');
-  add.className='add-card-btn'; add.onclick=openAddModal;
-  add.innerHTML=`<span class="plus">+</span><span>Agregar Tarjeta</span>`;
-  grid.appendChild(add);
-}
-
-// ════════════════════════════════════════
-// PAY MODAL
-// ════════════════════════════════════════
-let payAmounts = {};
-let ppAmounts  = {}; // user's custom amounts from Plan de Pago tab
-
-function openPayModal() {
-  // Pre-fill from ppAmounts if user has entered amounts there
-  payAmounts = {};
-  const hasPPAmounts = Object.values(ppAmounts).some(v=>v>0);
-  cards.forEach(c => {
-    payAmounts[c.name] = hasPPAmounts ? (ppAmounts[c.name]||0) : 0;
-  });
-  renderPayModal();
-  document.getElementById('pay-modal-overlay').classList.add('open');
-}
-
-function openPayModalSingle(i) {
-  payAmounts = {};
-  cards.forEach(c=>{ payAmounts[c.name] = ppAmounts[c.name]||0; });
-  // If nothing in plan, prefill this card with its minimum
-  if(!payAmounts[cards[i].name]) {
-    const c = cards[i];
-    const min = Math.max(c.debt*monthlyRate(c)+monthlyGastos(c), c.minPay||0);
-    payAmounts[c.name] = Math.round(Math.min(min, c.debt));
-  }
-  renderPayModal();
-  document.getElementById('pay-modal-overlay').classList.add('open');
-}
-
-function loadPayFromSource(source) {
-  // source: 'plan' | 'suggested' | 'mins' | 'clear'
-  if(source === 'clear') {
-    cards.forEach(c => { payAmounts[c.name] = 0; });
-  } else if(source === 'plan') {
-    cards.forEach(c => { payAmounts[c.name] = ppAmounts[c.name]||0; });
-  } else if(source === 'suggested') {
-    const {history} = simMonths(budget||0, strategy, 1);
-    if(history.length) history[0].byCard.forEach(p => { payAmounts[p.name] = Math.round(p.payment); });
-  } else if(source === 'mins') {
-    cards.forEach(c => {
-      const int = c.debt*monthlyRate(c);
-      const gastos = monthlyGastos(c);
-      const min = Math.min(Math.max(int+gastos, c.minPay||0), c.debt+int+gastos);
-      payAmounts[c.name] = Math.round(min);
-    });
-  }
-  renderPayModal();
-}
-
-function renderPayModal() {
-  document.getElementById('pay-budget-val').textContent = budget ? fmt(budget) : '—';
-  const hasPP = Object.values(ppAmounts).some(v=>v>0);
-
-  const html = cards.map((c,i)=>{
-    const int = c.debt * monthlyRate(c);
-    const gastos = monthlyGastos(c);
-    const minSuggested = Math.max(int + gastos, c.minPay||0);
-    const minClamped = Math.round(Math.min(minSuggested, c.debt+int+gastos));
-    const cur = c.currency||'PYG';
-    const color = c.color||COLORS[i%COLORS.length];
-    const currentAmt = payAmounts[c.name]||0;
-    const belowMin = currentAmt > 0 && currentAmt < minClamped - 1;
-    const ppAmt = ppAmounts[c.name]||0;
-    return `<div class="pay-card-row">
-      <div class="pay-card-name"><span class="cdot" style="background:${color}"></span>${c.name}</div>
-      <div class="pay-card-info">
-        <span>Deuda: <strong>${fmt(c.debt,cur)}</strong></span>
-        <span>Int/mes: <strong>${fmt(int,cur)}</strong></span>
-        <span>Gastos: <strong>${fmt(gastos,cur)}</strong></span>
-        ${c.minPay?`<span>Pago mín declarado: <strong>${fmt(c.minPay,cur)}</strong></span>`:''}
-      </div>
-      <div class="pay-input-row">
-        <label>A pagar:</label>
-        <input type="text" inputmode="numeric" id="pay-inp-${i}" value="${currentAmt>0?fmtN(currentAmt):''}"
-          placeholder="${fmtN(minClamped)}"
-          oninput="onPayInput(${i},'${c.name}')"
-          onfocus="this.select()">
-        <button style="padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:11px;color:var(--muted);"
-          onclick="setPayAmt(${i},'${c.name}',${minClamped})">Mín</button>
-        ${ppAmt>0?`<button style="padding:5px 9px;border-radius:6px;border:1px solid var(--accent);background:#eff6ff;cursor:pointer;font-size:11px;color:var(--accent);font-weight:600;"
-          onclick="setPayAmt(${i},'${c.name}',${ppAmt})">Mi plan</button>`:''}
-      </div>
-      ${belowMin?`<div class="pay-min-warn">⚠️ Monto menor al mínimo requerido (${fmt(minClamped,cur)}). Se acumularán intereses y posible mora.</div>`:''}
-    </div>`;
-  }).join('');
-
-  document.getElementById('pay-cards-list').innerHTML = `
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-      <span style="font-size:12px;color:var(--muted);align-self:center;">Cargar desde:</span>
-      ${hasPP?`<button onclick="loadPayFromSource('plan')" style="padding:6px 13px;border-radius:6px;border:1px solid var(--accent);background:#eff6ff;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600;">📋 Mi Plan de Pago</button>`:''}
-      <button onclick="loadPayFromSource('suggested')" style="padding:6px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12px;color:var(--text);">⚡ Sugerido (${SNAMES[strategy]})</button>
-      <button onclick="loadPayFromSource('mins')" style="padding:6px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12px;color:var(--text);">🔵 Solo mínimos</button>
-      <button onclick="loadPayFromSource('clear')" style="padding:6px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12px;color:var(--muted);">✕ Limpiar</button>
-    </div>
-    ${html}`;
-  updatePayTotals();
-}
-
-function onPayInput(i, name) {
-  const inp = document.getElementById('pay-inp-'+i);
-  const raw = inp.value.replace(/\./g,'').replace(/,/g,'.').replace(/[^\d.]/g,'');
-  const n = parseFloat(raw)||0;
-  payAmounts[name] = n;
-  // reformat with separators while typing
-  if(n>0) { inp.value = new Intl.NumberFormat('es-PY').format(Math.round(n)); }
-  updatePayTotals();
-  // Update min warning
-  const c = cards[i];
-  const int = c.debt*monthlyRate(c);
-  const minSuggested = Math.max(int+monthlyGastos(c),c.minPay||0);
-  const minClamped = Math.min(minSuggested,c.debt);
-  const warn = document.querySelector(`#pay-inp-${i}`)?.parentElement?.nextElementSibling;
-  if(n>0 && n<minClamped) {
-    if(!warn||!warn.classList.contains('pay-min-warn')) {
-      const div=document.createElement('div');
-      div.className='pay-min-warn';
-      div.textContent=`⚠️ Monto menor al mínimo sugerido (${fmt(minClamped,c.currency)}). Se acumularán intereses y posible mora.`;
-      document.getElementById('pay-inp-'+i).closest('.pay-card-row').appendChild(div);
-    }
-  } else {
-    const el = document.getElementById('pay-inp-'+i).closest('.pay-card-row').querySelector('.pay-min-warn');
-    if(el) el.remove();
-  }
-}
-function setPayAmt(i, name, amt) {
-  payAmounts[name] = amt;
-  document.getElementById('pay-inp-'+i).value = fmtN(amt);
-  updatePayTotals();
-}
-function updatePayTotals() {
-  const total = Object.values(payAmounts).reduce((s,v)=>s+(v||0),0);
-  document.getElementById('pay-total-val').textContent = fmt(total);
-  const diff = budget - total;
-  const diffEl = document.getElementById('pay-diff-val');
-  if(budget>0) {
-    diffEl.textContent = (diff>=0?'Sobrante: ':'Excede: ') + fmt(Math.abs(diff));
-    diffEl.className = 'ptv '+(diff>=0?'green':'red');
-  } else {
-    diffEl.textContent='—';
-  }
-}
-
-function confirmPayments() {
-  const total = Object.values(payAmounts).reduce((s,v)=>s+(v||0),0);
-  if(total===0){toast('⚠️ No ingresaste ningún monto');return;}
-  const names = Object.entries(payAmounts).filter(([,v])=>v>0).map(([k,v])=>`${k}: ${fmt(v)}`).join('\n');
-  if(!confirm(`Confirmar pagos:\n\n${names}\n\nTotal: ${fmt(total)}\n\n¿Descontamos estos montos de las deudas?`)) return;
-  cards.forEach(c=>{
-    const amt = payAmounts[c.name]||0;
-    if(amt>0) c.debt = Math.max(0, c.debt - amt);
-  });
-  save();
-  document.getElementById('pay-modal-overlay').classList.remove('open');
-  renderDashboard();
-  toast(`✅ Pagos registrados — Total: ${fmt(total)}`);
-}
-
-function closeModalOuter(e){if(e.target.id==='modal-overlay') closeModal('modal-overlay');}
-function closeModalOuter2(e){if(e.target.id==='pay-modal-overlay') closeModal('pay-modal-overlay');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-
-// ════════════════════════════════════════
-// CARD MODAL
-// ════════════════════════════════════════
-function openAddModal(){
-  editIdx=null; gastoRows=[];
-  document.getElementById('modal-title').textContent='Nueva Tarjeta';
-  ['f-name','f-rate','f-limit','f-debt','f-min-pay'].forEach(id=>document.getElementById(id).value='');
-  ['f-close-day','f-due-day'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('f-currency').value='PYG';
-  document.getElementById('f-color').value=COLORS[cards.length%COLORS.length];
-  renderGastosList();
-  document.getElementById('modal-overlay').classList.add('open');
-}
-function openEditModal(i){
-  editIdx=i; const c=cards[i];
-  gastoRows=(c.gastos||[]).map(g=>({...g}));
-  document.getElementById('modal-title').textContent='Editar Tarjeta';
-  document.getElementById('f-name').value=c.name;
-  document.getElementById('f-rate').value=c.rate||'';
-  document.getElementById('f-limit').value=c.limit>0?new Intl.NumberFormat('es-PY').format(c.limit):'';
-  document.getElementById('f-debt').value=c.debt>0?new Intl.NumberFormat('es-PY').format(c.debt):'';
-  document.getElementById('f-currency').value=c.currency||'PYG';
-  document.getElementById('f-color').value=c.color||COLORS[i%COLORS.length];
-  document.getElementById('f-close-day').value=c.closeDay||'';
-  document.getElementById('f-due-day').value=c.dueDay||'';
-  document.getElementById('f-min-pay').value=c.minPay>0?new Intl.NumberFormat('es-PY').format(c.minPay):'';
-  renderGastosList();
-  document.getElementById('modal-overlay').classList.add('open');
-}
-function addGastoRow(){gastoRows.push({name:'',amount:0});renderGastosList();}
-function removeGastoRow(i){gastoRows.splice(i,1);renderGastosList();}
-function renderGastosList(){
-  document.getElementById('gastos-list').innerHTML=gastoRows.map((g,i)=>`
-    <div class="gmi">
-      <input type="text" placeholder="Nombre" value="${g.name}" oninput="gastoRows[${i}].name=this.value" style="flex:2">
-      <input type="text" inputmode="numeric" placeholder="Monto" value="${g.amount>0?new Intl.NumberFormat('es-PY').format(g.amount):''}" oninput="onGastoAmtInput(this,${i})" style="flex:1.3;font-family:'JetBrains Mono'">
-      <button class="rm" onclick="removeGastoRow(${i})">×</button>
-    </div>`).join('');
-}
-// Parse a formatted number input (removes dots/spaces used as thousand separators)
-function parseFormattedNum(str) {
-  if(!str) return NaN;
-  // Remove thousand separators (dots in es-PY locale), keep decimal comma→dot
-  return parseFloat(str.replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''));
-}
-// Auto-format a numeric text input as user types
-function fmtModalInput(el) {
-  const raw = el.value.replace(/\./g,'').replace(/[^\d]/g,'');
-  const n = parseInt(raw,10);
-  if(!isNaN(n) && raw.length>0) {
-    const pos = el.selectionStart;
-    const oldLen = el.value.length;
-    el.value = new Intl.NumberFormat('es-PY').format(n);
-    // Restore cursor position approximately
-    const diff = el.value.length - oldLen;
-    try { el.setSelectionRange(pos+diff, pos+diff); } catch(e){}
-  } else if(raw.length===0) {
-    el.value='';
-  }
-}
-function onGastoAmtInput(el, i) {
-  const raw = el.value.replace(/\./g,'').replace(/[^\d]/g,'');
-  const n = parseInt(raw,10);
-  gastoRows[i].amount = isNaN(n)?0:n;
-  if(!isNaN(n) && raw.length>0) {
-    const pos = el.selectionStart;
-    const oldLen = el.value.length;
-    el.value = new Intl.NumberFormat('es-PY').format(n);
-    const diff = el.value.length - oldLen;
-    try { el.setSelectionRange(pos+diff, pos+diff); } catch(e){}
-  }
-}
-
-function saveCard(){
-  const name=document.getElementById('f-name').value.trim();
-  const rateRaw=document.getElementById('f-rate').value.replace(',','.');
-  const rate=parseFloat(rateRaw)||0;
-  const limit=parseFormattedNum(document.getElementById('f-limit').value);
-  const debt=parseFormattedNum(document.getElementById('f-debt').value);
-  const currency=document.getElementById('f-currency').value;
-  const color=document.getElementById('f-color').value;
-  const closeDay=parseInt(document.getElementById('f-close-day').value)||null;
-  const dueDay=parseInt(document.getElementById('f-due-day').value)||null;
-  const minPay=parseFormattedNum(document.getElementById('f-min-pay').value)||null;
-  if(!name||isNaN(limit)||isNaN(debt)){toast('⚠️ Completá nombre, límite y deuda');return;}
-  const card={name,rate,limit,debt,currency,color,closeDay,dueDay,minPay,gastos:gastoRows.filter(g=>g.name)};
-  if(editIdx!==null) cards[editIdx]=card; else cards.push(card);
-  save(); closeModal('modal-overlay'); renderDashboard();
-  toast(editIdx!==null?'✅ Tarjeta actualizada':'✅ Tarjeta agregada');
-}
-function deleteCard(i){
-  if(!confirm(`¿Eliminar "${cards[i].name}"?`)) return;
-  cards.splice(i,1); save(); renderDashboard(); toast('🗑️ Eliminada');
-}
-
-// ════════════════════════════════════════
-// CORE SIMULATION
-// ════════════════════════════════════════
-function simMonths(bgt, strat, maxM=120){
-  let state=cards.map(c=>({
-    name:c.name, rate:c.rate||0, debt:c.debt, currency:c.currency||'PYG',
-    color:c.color, gastos:monthlyGastos(c), interestAccum:0, gastosAccum:0, paidAccum:0,
-    minPay:c.minPay||0,
-  }));
-  const history=[];
-  let months=0;
-  for(let m=0;m<maxM;m++){
-    const totalDebt=state.reduce((s,c)=>s+c.debt,0);
-    if(totalDebt<1){months=m;break;}
-    months=m+1;
-
-    // 1. Calculate charges for this month (interest + fixed costs added to debt)
-    const interests = state.map(s => s.debt>0 ? s.debt*(s.rate/100/12) : 0);
-    const gastosCargo = state.map(s => s.debt>0 ? s.gastos : 0); // gastos only charged if card has debt
-
-    // 2. Gross debt before payment = current debt + interest + gastos
-    const grossDebt = state.map((s,i) => s.debt + interests[i] + gastosCargo[i]);
-
-    // 3. Minimum payment = max(declared minPay, interest+gastos), capped at gross debt
-    const mins = state.map((s,i) => s.debt>0
-      ? Math.min(Math.max(interests[i]+gastosCargo[i], s.minPay), grossDebt[i])
-      : 0);
-    const totalMin = mins.reduce((a,b)=>a+b,0);
-
-    let payments;
-    if(totalMin >= bgt) {
-      // Budget insufficient — scale all payments down proportionally
-      const scale = bgt / totalMin;
-      payments = mins.map(m => m * scale);
-    } else {
-      payments = [...mins];
-      const extra = bgt - totalMin;
-      if(strat === 'proportional') {
-        const td = state.reduce((s,c)=>s+c.debt,0);
-        state.forEach((s,i) => {
-          if(s.debt > 0 && td > 0) payments[i] += extra * (s.debt / td);
-        });
-      } else {
-        let remaining = extra;
-        let sorted = state.map((_,i)=>i).filter(i=>state[i].debt>0);
-        if(strat==='avalanche') sorted.sort((a,b)=>state[b].rate-state[a].rate);
-        else if(strat==='snowball') sorted.sort((a,b)=>state[a].debt-state[b].debt);
-        else if(strat==='hybrid') sorted.sort((a,b)=>(state[b].debt*state[b].rate)-(state[a].debt*state[a].rate));
-        for(const i of sorted){
-          const maxAdd = Math.max(0, grossDebt[i] - payments[i]);
-          const add = Math.min(remaining, maxAdd);
-          payments[i] += add; remaining -= add;
-          if(remaining<=0) break;
-        }
-      }
-    }
-
-    // 4. Apply charges and payments → new debt
-    const byCard = state.map((s,i) => {
-      const int     = interests[i];
-      const gastos  = gastosCargo[i];
-      const pay     = Math.min(payments[i], grossDebt[i]);
-      const newDebt = Math.max(0, grossDebt[i] - pay);
-      s.interestAccum += int;
-      s.gastosAccum   += gastos;
-      s.paidAccum     += pay;
-      s.debt = newDebt;
-      return {name:s.name, debt:s.debt, interest:int, gastos, payment:pay, newDebt, currency:s.currency};
-    });
-    history.push({month:m+1, totalDebt:state.reduce((s,c)=>s+c.debt,0), byCard});
-  }
-  return {
-    months, history,
-    totalInterest: state.reduce((s,c)=>s+c.interestAccum,0),
-    totalGastos:   state.reduce((s,c)=>s+c.gastosAccum,0),
-    finalState: state
-  };
-}
-
-// ════════════════════════════════════════
-// STRATEGY
-// ════════════════════════════════════════
-function onBudgetChange(){
-  budget=parseFormattedNum(document.getElementById('budget-input').value)||0;
-  saveBudget(); renderStrategy();
-}
-function setStrat(s,btn){
-  strategy=s; saveStrat();
-  document.querySelectorAll('.strat-tab').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  renderStrategy();
-}
-
-function renderStrategy(){
-  const bi=document.getElementById('budget-input');
-  if(bi&&budget&&!bi.value) bi.value=new Intl.NumberFormat('es-PY').format(budget);
-  document.querySelectorAll('.strat-tab').forEach(b=>b.classList.toggle('active',b.dataset.s===strategy));
-  document.getElementById('strat-desc').innerHTML=SDESC[strategy]||'';
-  if(!cards.length){
-    document.getElementById('strat-compare').innerHTML='';
-    document.getElementById('plan-table-wrap').innerHTML=`<div class="empty-state"><div class="icon">💳</div><p>Agregá tarjetas desde el Dashboard.</p></div>`;
-    return;
-  }
-  if(!budget){
-    document.getElementById('strat-compare').innerHTML='';
-    document.getElementById('plan-table-wrap').innerHTML=`<div class="empty-state"><div class="icon">💰</div><p>Ingresá tu presupuesto mensual arriba.</p></div>`;
-    return;
-  }
-
-  // Compare all strategies
-  const strats=['avalanche','snowball','hybrid','proportional'];
-  const results=strats.map(s=>({s,...simMonths(budget,s)}));
-  const bestInt=Math.min(...results.map(r=>r.totalInterest));
-  document.getElementById('strat-compare').innerHTML=results.map(r=>{
-    const isBest=Math.abs(r.totalInterest-bestInt)<1;
-    return `<div class="sc-card ${isBest?'best':''}" onclick="setStrat('${r.s}',this)">
-      <div class="sc-name">${SNAMES[r.s]}</div>
-      <div class="sc-int">${fmt(r.totalInterest)}</div>
-      <div class="sc-mo">${r.months} meses para cancelar todo</div>
-      ${isBest?'<div class="sc-best">✅ MENOR INTERÉS TOTAL</div>':''}
-    </div>`;
-  }).join('');
-
-  // Month 1 plan
-  const {history}=simMonths(budget,strategy,1);
-  if(!history.length){document.getElementById('plan-table-wrap').innerHTML='';return;}
-  const m1=history[0];
-
-  const totalMinReq=cards.reduce((s,c)=>{const int=c.debt*monthlyRate(c);return s+Math.min(Math.max(int+monthlyGastos(c),c.minPay||0),c.debt+int);},0);
-  const minsExceedBudget = totalMinReq > budget;
-
-  const tbody=m1.byCard.map((p,i)=>{
-    const c=cards.find(x=>x.name===p.name)||cards[i]||{};
-    const cur=c.currency||'PYG';
-    const int=p.interest;
-    const gastos=monthlyGastos(c);
-    const minRequired=Math.min(Math.max(int+gastos,c.minPay||0),c.debt+int);
-    // "Bajo mín": payment is meaningfully below the required minimum
-    const belowMin = p.payment < minRequired - 1;
-    // "Extra": only show when budget covers all minimums AND this card got more than its minimum
-    const hasExtra = !minsExceedBudget && p.payment > minRequired + 1;
-    return `<tr>
-      <td class="nc"><span class="cdot" style="background:${c.color||COLORS[i%COLORS.length]}"></span>${p.name}</td>
-      <td>${(c.rate||0).toFixed(2)}%</td>
-      <td class="red">${fmt(c.debt,cur)}</td>
-      <td class="yellow">${fmt(int,cur)}</td>
-      <td class="blue">${fmt(gastos,cur)}</td>
-      <td>${fmt(minRequired,cur)}</td>
-      <td style="font-weight:700;${belowMin?'color:var(--danger)':hasExtra?'color:var(--success)':''}">${fmt(p.payment,cur)}</td>
-      <td>${hasExtra?'<span class="bdg by">⚡ Extra</span>':''} ${belowMin?'<span class="bdg br">⚠️ Bajo mín</span>':''}</td>
-    </tr>`;
-  }).join('');
-  const totalPay=m1.byCard.reduce((s,p)=>s+p.payment,0);
-  document.getElementById('plan-table-wrap').innerHTML=`
-    ${minsExceedBudget ? `<div class="note-box" style="margin-bottom:12px;">
-      ⚠️ <strong>Los mínimos requeridos (${fmt(totalMinReq)}) superan tu presupuesto (${fmt(budget)}).</strong>
-      Los pagos se escalaron proporcionalmente para no exceder el presupuesto. Recomendamos aumentar el presupuesto mensual para evitar acumulación de mora e intereses.
-    </div>` : ''}
-    <table class="ptable">
-      <thead><tr><th>Tarjeta</th><th>TAN</th><th>Deuda Actual</th><th>Interés/Mes</th><th>Gastos Fijos</th><th>Mínimo Requerido</th><th>Pagar Este Mes</th><th></th></tr></thead>
-      <tbody>${tbody}</tbody>
-      <tfoot><tr style="background:var(--surface2)">
-        <td class="nc" colspan="5" style="font-weight:700">TOTAL</td>
-        <td style="font-family:'JetBrains Mono';font-weight:700">${fmt(totalMinReq)}</td>
-        <td style="font-family:'JetBrains Mono';font-weight:700">${fmt(totalPay)}</td>
-        <td></td>
-      </tr></tfoot>
-    </table>
-    <div class="info-row">
-      Presupuesto: <strong>${fmt(budget)}</strong> — Mínimos requeridos: <strong>${fmt(totalMinReq)}</strong> — Total plan: <strong>${fmt(totalPay)}</strong>
-      ${minsExceedBudget
-        ? `<span class="red">⚠️ Presupuesto insuficiente para cubrir mínimos — pagos escalados</span>`
-        : `<span class="green">✅ Sobrante: ${fmt(budget-totalPay)}</span>`
-      }
-    </div>`;
-}
-
-// ════════════════════════════════════════
-// SIMULATOR
-// ════════════════════════════════════════
-function renderSim(){
-  if(!cards.length){document.getElementById('sim-table').innerHTML=`<div class="empty-state"><div class="icon">📊</div><p>Agregá tarjetas primero.</p></div>`;return;}
-  const slider=document.getElementById('sim-slider');
-  const maxDebt=cards.reduce((s,c)=>s+c.debt,0);
-  slider.max=Math.max(20000000,Math.round(maxDebt*.5/100000)*100000);
-  if(!slider._init){slider.value=budget||Math.round(maxDebt*.05/100000)*100000;slider._init=true;}
-  const simBgt=parseFloat(slider.value);
-  document.getElementById('sim-val').textContent=fmt(simBgt);
-  const simStrat=document.getElementById('sim-strat').value;
-  const {months,history,totalInterest,finalState}=simMonths(simBgt,simStrat);
-  const cardFinish={};
-  history.forEach(row=>row.byCard.forEach(c=>{if(c.newDebt<1&&!cardFinish[c.name])cardFinish[c.name]=row.month;}));
-  const rows=cards.map((c,i)=>{
-    const fin=cardFinish[c.name]||months;
-    const fd=new Date(); fd.setMonth(fd.getMonth()+fin);
-    const fs=finalState.find(x=>x.name===c.name);
-    return `<tr>
-      <td><span class="cdot" style="background:${c.color||COLORS[i%COLORS.length]}"></span>${c.name}</td>
-      <td class="red">${fmt(c.debt,c.currency)}</td>
-      <td>${fin} meses</td>
-      <td>${fd.toLocaleDateString('es-PY',{month:'short',year:'numeric'})}</td>
-      <td class="yellow">${fmt(fs?fs.interestAccum:0,c.currency)}</td>
-      <td class="blue">${fmt(fs?fs.gastosAccum:0,c.currency)}</td>
-    </tr>`;
-  }).join('');
-  document.getElementById('sim-table').innerHTML=`
-    <table><thead><tr><th>Tarjeta</th><th>Deuda Actual</th><th>Meses</th><th>Cancela aprox.</th><th>Intereses acum.</th><th>Gastos fijos acum.</th></tr></thead>
-    <tbody>${rows}</tbody>
-    <tfoot><tr style="background:var(--surface2)">
-      <td style="font-weight:700">TOTAL</td><td class="red" style="font-family:'JetBrains Mono'">${fmt(maxDebt)}</td>
-      <td style="font-weight:700">${months} m</td><td></td>
-      <td class="yellow" style="font-family:'JetBrains Mono'">${fmt(totalInterest)}</td>
-      <td class="blue" style="font-family:'JetBrains Mono'">${fmt(finalState.reduce((s,c)=>s+(c.gastosAccum||0),0))}</td>
-    </tr></tfoot></table>`;
-  // Suggestion
-  const allRes=['avalanche','snowball','hybrid','proportional'].map(s=>({s,...simMonths(simBgt,s)}));
-  const best=allRes.reduce((a,b)=>a.totalInterest<b.totalInterest?a:b);
-  const cur=allRes.find(r=>r.s===simStrat);
-  const saving=cur.totalInterest-best.totalInterest;
-  document.getElementById('sim-sug').innerHTML=saving>10000
-    ?`<div class="sug-box warn"><h4>💡 Podés ahorrar ${fmt(saving)}</h4><p>Con <strong>${SNAMES[best.s]}</strong> pagarías menos en intereses y terminarías en <strong>${best.months} meses</strong>.</p></div>`
-    :`<div class="sug-box ok"><h4>✅ Estrategia óptima</h4><p>Estás usando la estrategia que minimiza los intereses con este presupuesto.</p></div>`;
-  // Chart
-  const step=Math.max(1,Math.ceil(months/80));
-  const cd=history.filter((_,i)=>i%step===0);
-  const peak=maxDebt||1;
-  document.getElementById('sim-chart').innerHTML=cd.map(row=>{
-    const pct=Math.max(2,(row.totalDebt/peak)*100);
-    return `<div class="bw" title="Mes ${row.month}: ${fmt(row.totalDebt)}">
-      <div class="bf" style="height:${pct}%;background:${pct>60?'var(--danger)':pct>30?'var(--warn)':'var(--success)'}"></div>
-      ${cd.length<30?`<div class="bl">M${row.month}</div>`:''}
-    </div>`;
-  }).join('');
-}
-
-// ════════════════════════════════════════
-// PROJECTION
-// ════════════════════════════════════════
-function renderProjection(){
-  if(!cards.length||!budget){
-    document.getElementById('proj-summary').innerHTML=`<div class="empty-state"><div class="icon">📊</div><p>Configurá tarjetas y presupuesto en Estrategia.</p></div>`;
-    document.getElementById('timeline-wrap').innerHTML='';
-    document.getElementById('month-table').innerHTML='';
-    return;
-  }
-  const {months,history,totalInterest,totalGastos}=simMonths(budget,strategy);
-  const initDebt=cards.reduce((s,c)=>s+c.debt,0);
-  const fd=new Date(); fd.setMonth(fd.getMonth()+months);
-  const totalCost = totalInterest + totalGastos;
-  document.getElementById('proj-summary').innerHTML=`
-    <div class="proj-card"><div class="pval blue">${months}</div><div class="plbl">Meses totales</div></div>
-    <div class="proj-card"><div class="pval red">${fmt(totalInterest)}</div><div class="plbl">Total intereses pagados</div></div>
-    <div class="proj-card"><div class="pval yellow">${fmt(totalGastos)}</div><div class="plbl">Total gastos fijos acum.</div></div>
-    <div class="proj-card"><div class="pval red">${fmt(totalCost)}</div><div class="plbl">Costo total (int + gastos)</div></div>
-    <div class="proj-card"><div class="pval">${fmt(initDebt)}</div><div class="plbl">Deuda inicial</div></div>
-    <div class="proj-card"><div class="pval yellow">${fmt(budget*months)}</div><div class="plbl">Total desembolsado</div></div>
-    <div class="proj-card"><div class="pval green" style="font-size:13px">${fd.toLocaleDateString('es-PY',{month:'long',year:'numeric'})}</div><div class="plbl">Cancelación estimada</div></div>
-  `;
-  const cardFinish={};
-  history.forEach(row=>row.byCard.forEach(c=>{if(c.newDebt<1&&!cardFinish[c.name])cardFinish[c.name]=row.month;}));
-  document.getElementById('timeline-wrap').innerHTML=cards.map((c,i)=>{
-    const fin=cardFinish[c.name]||months;
-    const color=c.color||COLORS[i%COLORS.length];
-    return `<div class="tl-row">
-      <div class="tl-lbl"><span class="cdot" style="background:${color}"></span>${c.name}</div>
-      <div class="tl-bars">
-        <div class="tl-seg" style="flex:${fin};background:${color};opacity:.8">mes ${fin}</div>
-        ${months-fin>0?`<div class="tl-seg" style="flex:${months-fin};background:var(--surface2)"></div>`:''}
-      </div>
-    </div>`;
-  }).join('');
-  const headerNames=cards.map(c=>`<th>${c.name.slice(0,11)}</th>`).join('');
-  const tableRows=history.filter((r,i)=>r.month<=24||i%3===0).map(row=>{
-    const yr=Math.ceil(row.month/12);
-    const mo=((row.month-1)%12)+1;
-    const cells=row.byCard.map(c=>`<td style="color:${c.newDebt<1?'var(--success)':''}">${fmtN(c.newDebt)}</td>`).join('');
-    return `<tr><td class="nc">Año ${yr} M${String(mo).padStart(2,'0')}</td>${cells}</tr>`;
-  }).join('');
-  document.getElementById('month-table').innerHTML=`
-    <table class="ptable"><thead><tr><th>Período</th>${headerNames}</tr></thead><tbody>${tableRows}</tbody></table>`;
-}
-
-// ════════════════════════════════════════
-// ALERTS
-// ════════════════════════════════════════
-function updateAlertDot(){
-  const has=cards.some(c=>(c.dueDay&&daysUntil(c.dueDay)<=5)||(c.closeDay&&daysUntil(c.closeDay)<=3)||c.debt>c.limit);
-  document.getElementById('alert-dot').style.display=has?'block':'none';
-}
-function renderAlerts(){
-  if(!cards.length){document.getElementById('alerts-list').innerHTML=`<div class="empty-state"><div class="icon">🔔</div><p>Agregá tarjetas con fechas para ver alertas.</p></div>`;return;}
-  const alerts=[];
-  cards.forEach(c=>{
-    const color=c.color||'#888';
-    if(c.debt>c.limit) alerts.push({u:0,html:`<div class="al-item urgent"><span class="al-icon">🔴</span><div><div class="al-title">${c.name} — Deuda supera el límite</div><div class="al-sub">Deuda ${fmt(c.debt,c.currency)} vs Límite ${fmt(c.limit,c.currency)} — Exceso: ${fmt(c.debt-c.limit,c.currency)}</div></div></div>`});
-    if(c.dueDay){const d=daysUntil(c.dueDay);const u=d<=3?0:d<=7?1:2;alerts.push({u,html:`<div class="al-item ${u===0?'urgent':u===1?'warning':'ok'}" style="border-left-color:${color}"><span class="al-icon">${u===0?'🚨':u===1?'⚠️':'✅'}</span><div><div class="al-title">${c.name} — Vencimiento en ${d} día${d===1?'':'s'} (día ${c.dueDay})</div><div class="al-sub">${c.minPay?`Pago mínimo: ${fmt(c.minPay,c.currency)} · `:''}${u===0?'⚡ Pagá hoy para evitar mora':u===1?'Prepará el pago esta semana':'Sin urgencia'}</div></div></div>`});}
-    if(c.closeDay){const d=daysUntil(c.closeDay);const u=d<=3?0:d<=7?1:2;alerts.push({u,html:`<div class="al-item ${u===0?'urgent':u===1?'warning':'ok'}" style="border-left-color:${color}"><span class="al-icon">${u===0?'📅':u===1?'📋':'📆'}</span><div><div class="al-title">${c.name} — Cierre en ${d} día${d===1?'':'s'} (día ${c.closeDay})</div><div class="al-sub">${u===0?'Pagá antes del cierre para reducir el saldo facturado':u===1?'Conveniente pagar esta semana':'Sin urgencia inmediata'}</div></div></div>`});}
-    if(!c.closeDay&&!c.dueDay) alerts.push({u:3,html:`<div class="al-item ok"><span class="al-icon">ℹ️</span><div><div class="al-title">${c.name} — Sin fechas configuradas</div><div class="al-sub">Editá la tarjeta para agregar día de cierre y vencimiento.</div></div></div>`});
-  });
-  alerts.sort((a,b)=>a.u-b.u);
-  document.getElementById('alerts-list').innerHTML=alerts.map(a=>a.html).join('');
-}
-
-// ════════════════════════════════════════
-// PLAN DE PAGO
-// ════════════════════════════════════════
-function renderPlanPago() {
-  // Sync budget input
-  const ppBudgetEl = document.getElementById('pp-budget');
-  const ppBudget = parseFormattedNum(ppBudgetEl?.value) || budget || 0;
-
-  // Get suggested payments from current strategy (1 month simulation)
-  const {history} = simMonths(ppBudget || budget, strategy, 1);
-  const suggested = {};
-  if(history.length) history[0].byCard.forEach(p => { suggested[p.name] = p.payment; });
-
-  // Initialize ppAmounts for new cards
-  cards.forEach(c => { if(ppAmounts[c.name] === undefined) ppAmounts[c.name] = 0; });
-
-  const totalSuggested = Object.values(suggested).reduce((s,v)=>s+v,0);
-  const totalUser = cards.reduce((s,c)=>s+(ppAmounts[c.name]||0),0);
-  const totalMin = cards.reduce((s,c)=>{
-    const int = c.debt*monthlyRate(c);
-    const gastos = monthlyGastos(c);
-    return s + Math.min(Math.max(int+gastos, c.minPay||0), c.debt+int+gastos);
-  },0);
-  const diffUser = ppBudget - totalUser;
-
-  const statusHtml = totalUser > 0
-    ? diffUser < -1000
-      ? `<div class="pp-warn">⚠️ Estás planificando pagar <strong>${fmt(Math.abs(diffUser))}</strong> más de tu presupuesto.</div>`
-      : diffUser > 1000
-        ? `<div class="pp-ok">✅ Te sobran <strong>${fmt(diffUser)}</strong> del presupuesto.</div>`
-        : `<div class="pp-ok">✅ Usás el presupuesto casi exacto.</div>`
-    : '';
-
-  const now = new Date();
-  const monthName = now.toLocaleDateString('es-PY',{month:'long',year:'numeric'});
-
-  const rows = cards.map((c,i) => {
-    const int = c.debt * monthlyRate(c);
-    const gastos = monthlyGastos(c);
-    const minReq = Math.min(Math.max(int+gastos, c.minPay||0), c.debt+int+gastos);
-    const sugg = suggested[c.name] || 0;
-    const userAmt = ppAmounts[c.name] || 0;
-    const color = c.color || COLORS[i%COLORS.length];
-    const cur = c.currency || 'PYG';
-    const diffVsMin = userAmt > 0 ? userAmt - minReq : null;
-    const diffVsSugg = userAmt > 0 ? userAmt - sugg : null;
-    const inputClass = userAmt > sugg+1 ? 'over' : userAmt > 0 && userAmt < minReq-1 ? 'under' : '';
-
-    return `<tr>
-      <td><div class="pp-name"><span class="cdot" style="background:${color}"></span>${c.name}</div></td>
-      <td><div class="pp-deuda">${fmt(c.debt,cur)}</div></td>
-      <td><div class="pp-minimo">${fmt(minReq,cur)}</div></td>
-      <td><div class="pp-suggested">${fmt(sugg,cur)}</div></td>
-      <td>
-        <input type="text" inputmode="numeric" class="pp-input ${inputClass}"
-          id="ppinp-${i}" value="${userAmt>0?fmtN(userAmt):''}"
-          placeholder="${fmtN(Math.round(sugg))}"
-          oninput="onPPInput(${i},'${c.name}')"
-          onfocus="this.select()">
-        ${userAmt>0&&diffVsMin!==null?`<div class="pp-diff ${diffVsMin>=0?'pos':'neg'}" style="margin-top:3px;">${diffVsMin>=0?'+':'-'}${fmt(Math.abs(diffVsMin),cur)} vs mín</div>`:''}
-      </td>
-      <td><div class="pp-name" style="justify-content:flex-end;"><span style="font-family:'JetBrains Mono';font-size:13px;font-weight:700;color:${userAmt>0?(userAmt<minReq-1?'var(--danger)':'var(--text)'):'var(--muted)'}">${userAmt>0?fmt(userAmt,cur):'—'}</span><span class="cdot" style="background:${color};margin-left:5px;margin-right:0;"></span>${c.name}</div></td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('pp-content').innerHTML = `
-    <div class="pp-budget-bar no-print">
-      <div class="pp-bstat"><div class="pbl">Presupuesto</div><div class="pbv">${fmt(ppBudget)}</div></div>
-      <div class="pp-bstat"><div class="pbl">Mínimos totales</div><div class="pbv" style="color:var(--warn)">${fmt(totalMin)}</div></div>
-      <div class="pp-bstat"><div class="pbl">Sugerido total</div><div class="pbv" style="color:var(--accent)">${fmt(totalSuggested)}</div></div>
-      <div class="pp-bstat"><div class="pbl">Tu plan total</div><div class="pbv" style="color:${totalUser>ppBudget+1?'var(--danger)':'var(--success)'}">${totalUser>0?fmt(totalUser):'—'}</div></div>
-      <div class="pp-bstat"><div class="pbl">Diferencia</div><div class="pbv" style="color:${diffUser>=0?'var(--success)':'var(--danger)'}">${totalUser>0?(diffUser>=0?'+':'')+fmt(diffUser):'—'}</div></div>
-      <button onclick="autoFillSuggested()" style="padding:7px 14px;border-radius:7px;border:1px solid var(--accent);background:#eff6ff;color:var(--accent);cursor:pointer;font-family:'DM Sans';font-size:12px;font-weight:600;">⚡ Usar sugeridos</button>
-      <button onclick="clearPP()" style="padding:7px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-family:'DM Sans';font-size:12px;">✕ Limpiar</button>
-    </div>
-    ${statusHtml}
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">📅 ${monthName.charAt(0).toUpperCase()+monthName.slice(1)} — Estrategia: ${SNAMES[strategy]}</div>
-    <div style="overflow-x:auto;">
-    <table class="pp-table">
-      <thead><tr>
-        <th>Tarjeta</th>
-        <th>Deuda Actual</th>
-        <th>Mínimo Requerido</th>
-        <th>Sugerido (${SNAMES[strategy]})</th>
-        <th>Mi Pago</th>
-        <th style="text-align:right;">Monto · Tarjeta</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot>
-        <tr class="pp-total-row">
-          <td colspan="2">TOTAL</td>
-          <td style="font-family:'JetBrains Mono'">${fmt(totalMin)}</td>
-          <td style="font-family:'JetBrains Mono';color:var(--accent)">${fmt(totalSuggested)}</td>
-          <td style="font-family:'JetBrains Mono';color:${totalUser>ppBudget+1?'var(--danger)':'var(--text)'}">${totalUser>0?fmt(totalUser):'—'}</td>
-          <td style="font-family:'JetBrains Mono';text-align:right;">${totalUser>0?fmt(totalUser):'—'}</td>
-        </tr>
-      </tfoot>
-    </table>
-    </div>`;
-}
-
-function onPPInput(i, name) {
-  const inp = document.getElementById('ppinp-'+i);
-  const raw = inp.value.replace(/\./g,'').replace(/[^\d]/g,'');
-  const n = parseInt(raw,10)||0;
-  ppAmounts[name] = n;
-  if(n>0) {
-    const pos = inp.selectionStart, oldLen = inp.value.length;
-    inp.value = new Intl.NumberFormat('es-PY').format(n);
-    try { inp.setSelectionRange(pos+(inp.value.length-oldLen), pos+(inp.value.length-oldLen)); } catch(e){}
-  }
-  // Update just the totals and diff without full re-render to keep focus
-  const ppBudgetEl = document.getElementById('pp-budget');
-  const ppBudget = parseFormattedNum(ppBudgetEl?.value) || budget || 0;
-  const totalUser = cards.reduce((s,c)=>s+(ppAmounts[c.name]||0),0);
-  const diffUser = ppBudget - totalUser;
-  // Re-render fully to update status and diffs
-  renderPlanPago();
-  // Restore focus
-  setTimeout(()=>{ const el=document.getElementById('ppinp-'+i); if(el){el.focus();el.selectionStart=el.selectionEnd=el.value.length;} },10);
-}
-
-function autoFillSuggested() {
-  const ppBudgetEl = document.getElementById('pp-budget');
-  const ppBudget = parseFormattedNum(ppBudgetEl?.value) || budget || 0;
-  const {history} = simMonths(ppBudget||budget, strategy, 1);
-  if(history.length) history[0].byCard.forEach(p => { ppAmounts[p.name] = Math.round(p.payment); });
-  renderPlanPago();
-}
-
-function clearPP() {
-  cards.forEach(c => { ppAmounts[c.name] = 0; });
-  renderPlanPago();
-}
-
-// ════════════════════════════════════════
-// RESUMEN
-// ════════════════════════════════════════
-function renderResumen() {
-  if(!cards.length) {
-    document.getElementById('resumen-content').innerHTML = `<div class="empty-state"><div class="icon">💳</div><p>Agregá tarjetas desde el Dashboard.</p></div>`;
-    return;
-  }
-  const totalLimit = cards.reduce((s,c) => s+c.limit, 0);
-  const totalDebt  = cards.reduce((s,c) => s+c.debt,  0);
-  const totalAvail = cards.reduce((s,c) => s+Math.max(0, c.limit-c.debt), 0);
-  const usoPct     = totalLimit>0 ? totalDebt/totalLimit : 0;
-
-  const rows = cards.map((c,i) => {
-    const avail = Math.max(0, c.limit - c.debt);
-    const pct   = c.limit>0 ? Math.min(c.debt/c.limit, 1) : 0;
-    const over  = c.debt > c.limit;
-    const color = c.color || COLORS[i%COLORS.length];
-    const cur   = c.currency || 'PYG';
-    return `<tr>
-      <td class="nc"><span class="cdot" style="background:${color}"></span>${c.name}</td>
-      <td style="font-family:'JetBrains Mono';font-size:12px;">${fmt(c.limit,cur)}</td>
-      <td style="font-family:'JetBrains Mono';font-size:12px;color:var(--danger);font-weight:600;">${fmt(c.debt,cur)}${over?' ⚠️':''}</td>
-      <td style="font-family:'JetBrains Mono';font-size:12px;color:var(--success);font-weight:600;">${fmt(avail,cur)}</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;min-width:80px;">
-            <div style="height:100%;width:${pct*100}%;background:${colorFill(pct)};border-radius:3px;"></div>
-          </div>
-          <span style="font-size:11px;color:var(--muted);white-space:nowrap;">${Math.round(pct*100)}%${over?' ⚠️':''}</span>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('resumen-content').innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:20px;">
-      <div class="stat-card"><div class="lbl">Línea Total</div><div class="val">${fmtM(totalLimit)}</div><div class="sub">${fmt(totalLimit)}</div></div>
-      <div class="stat-card"><div class="lbl">Deuda Total</div><div class="val red">${fmtM(totalDebt)}</div><div class="sub">${fmt(totalDebt)}</div></div>
-      <div class="stat-card"><div class="lbl">Disponible Total</div><div class="val green">${fmtM(totalAvail)}</div><div class="sub">${fmt(totalAvail)}</div></div>
-      <div class="stat-card"><div class="lbl">Uso Total</div><div class="val ${usoPct>.9?'red':usoPct>.7?'yellow':'green'}">${Math.round(usoPct*100)}%</div><div class="sub">${usoPct>.9?'⚠️ Muy alto':usoPct>.7?'Moderado':'Saludable'}</div></div>
-    </div>
-    <div style="overflow-x:auto;">
-      <table class="ptable">
-        <thead><tr>
-          <th>Tarjeta</th>
-          <th>Línea de Crédito</th>
-          <th>Deuda Actual</th>
-          <th>Disponible</th>
-          <th>Uso</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-        <tfoot><tr style="background:var(--surface2);">
-          <td class="nc" style="font-weight:700;">TOTAL</td>
-          <td style="font-family:'JetBrains Mono';font-size:12px;font-weight:700;">${fmt(totalLimit)}</td>
-          <td style="font-family:'JetBrains Mono';font-size:12px;font-weight:700;color:var(--danger);">${fmt(totalDebt)}</td>
-          <td style="font-family:'JetBrains Mono';font-size:12px;font-weight:700;color:var(--success);">${fmt(totalAvail)}</td>
-          <td style="font-size:12px;font-weight:700;color:${usoPct>.9?'var(--danger)':usoPct>.7?'var(--warn)':'var(--success)'};">${Math.round(usoPct*100)}%</td>
-        </tr></tfoot>
-      </table>
-    </div>`;
-}
-
-// INIT — Firebase real-time listener
-// ════════════════════════════════════════
-const DEFAULT_CARDS = [
-  {name:'TC Continental EDU',rate:16.80,limit:12100000,debt:13021488,currency:'PYG',color:'#f59e0b',closeDay:null,dueDay:null,minPay:290000,gastos:[{name:'Seg. canc. Deuda',amount:4500},{name:'Manten. Mensual',amount:15000}]},
-  {name:'TC Continental Grupo',rate:18.27,limit:20000000,debt:17324774,currency:'PYG',color:'#f97316',closeDay:null,dueDay:null,minPay:470000,gastos:[{name:'Seguro Hogar',amount:70000},{name:'Seg. canc. Deuda',amount:4500},{name:'Manten. Mensual',amount:30000},{name:'Pago Anual (327273/12)',amount:27273},{name:'Aseguradora Tajy',amount:266000}]},
-  {name:'Banco Familiar EDU',rate:18.27,limit:15000000,debt:7817074,currency:'PYG',color:'#22c55e',closeDay:null,dueDay:null,minPay:260000,gastos:[{name:'Seguro Locales',amount:330900},{name:'Manten. Mensual',amount:15000},{name:'Seg. canc. Deuda',amount:12570}]},
-  {name:'Banco Familiar Andy',rate:18.27,limit:20000000,debt:7800000,currency:'PYG',color:'#10b981',closeDay:null,dueDay:null,minPay:170000,gastos:[{name:'Manten. Mensual',amount:15000},{name:'Seg. canc. Deuda',amount:7746}]},
-  {name:'TC Sudameris EDU',rate:17.10,limit:10000000,debt:7183796,currency:'PYG',color:'#3b82f6',closeDay:null,dueDay:null,minPay:540000,gastos:[{name:'Facebook',amount:900000},{name:'Seg. canc. Deuda',amount:4501},{name:'Cuota anual',amount:25000},{name:'OPTUS Australia',amount:625000}]},
-  {name:'TC Sudameris Andrea',rate:17.10,limit:10000000,debt:7185011,currency:'PYG',color:'#6366f1',closeDay:null,dueDay:null,minPay:160000,gastos:[{name:'Seg. canc. Deuda',amount:4501}]},
-  {name:'TC Amex S6',rate:0,limit:8500000,debt:3288333,currency:'PYG',color:'#8b5cf6',closeDay:null,dueDay:null,minPay:80000,gastos:[{name:'Manten. Mensual',amount:15000},{name:'Seg. canc. Deuda',amount:12000}]},
-  {name:'TC TAM',rate:0,limit:4800000,debt:1912690,currency:'PYG',color:'#ec4899',closeDay:null,dueDay:null,minPay:90000,gastos:[{name:'Cuota Anual',amount:18950},{name:'Seg. canc. Deuda',amount:6686}]},
-  {name:'Itaú Platinum',rate:0,limit:30000000,debt:20618085,currency:'PYG',color:'#ef4444',closeDay:null,dueDay:null,minPay:620000,gastos:[{name:'Aporte Andrea Mutual',amount:650000},{name:'Seg. canc. Deuda',amount:4501},{name:'Costo TC (1000000/12)',amount:83333}]},
-  {name:'UENO',rate:0,limit:1500000,debt:27829,currency:'PYG',color:'#14b8a6',closeDay:null,dueDay:null,minPay:10000,gastos:[{name:'Seg. canc. Deuda',amount:4501},{name:'Costo TC',amount:10000}]},
-];
-
-// Show loading state while Firebase connects
-document.getElementById('cards-grid').innerHTML = `<div class="empty-state"><div class="icon">🔄</div><p>Conectando con Firebase...</p></div>`;
-
-// Real-time listener — fires immediately with current data, then on every change
-firebase.database().ref(DATA_PATH).on('value', snap => {
-  const data = snap.val();
-
-  if(!_fbReady) {
-    // First load: initialize state
-    _fbReady = true;
-    if(data && Array.isArray(data.cards) && data.cards.length) {
-      cards    = data.cards;
-      budget   = data.budget   || 0;
-      strategy = data.strategy || 'avalanche';
-      _lastWrite = JSON.stringify({cards, budget, strategy});
-    } else {
-      // First ever load — push defaults to Firebase
-      cards    = DEFAULT_CARDS;
-      budget   = 5380000;
-      strategy = 'avalanche';
-      pushToFirebase();
-    }
-    renderDashboard();
-    return;
-  }
-
-  // Subsequent updates from OTHER users
-  if(!data) return;
-  const incoming = JSON.stringify({cards: data.cards, budget: data.budget, strategy: data.strategy});
-  if(incoming === _lastWrite) return; // own write, skip
-  _lastWrite = incoming;
-
-  if(data.cards)              cards    = data.cards;
-  if(data.budget !== undefined) budget = data.budget;
-  if(data.strategy)           strategy = data.strategy;
-
-  // Mirror to localStorage
-  localStorage.setItem('cc4_cards', JSON.stringify(cards));
-  localStorage.setItem('cc4_budget', String(budget));
-  localStorage.setItem('cc4_strategy', strategy);
-
-  // Show sync toast
-  toast('🔄 Datos actualizados por otro usuario');
-
-  // Re-render whichever page is active
-  renderDashboard();
-  const activePage = document.querySelector('.page.active')?.id;
-  if(activePage === 'page-strategy')   renderStrategy();
-  if(activePage === 'page-projection') renderProjection();
-  if(activePage === 'page-simulator')  renderSim();
-  if(activePage === 'page-alerts')     renderAlerts();
-}, err => {
-  // Firebase failed — fall back to localStorage
-  console.warn('Firebase error, using localStorage:', err);
-  cards    = JSON.parse(localStorage.getItem('cc4_cards') || 'null') || DEFAULT_CARDS;
-  budget   = parseFloat(localStorage.getItem('cc4_budget') || '5380000');
-  strategy = localStorage.getItem('cc4_strategy') || 'avalanche';
-  _fbReady = true;
-  renderDashboard();
-});
+// ═══════════════════════════════════════════════════════════
+boot();
 </script>
 </body>
 </html>
