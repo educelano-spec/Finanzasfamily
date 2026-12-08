@@ -189,6 +189,11 @@ table.t tfoot td{background:var(--surface2);font-weight:700;}
           <option value="hybrid">⚖️ Más interés en Gs.</option>
           <option value="proportional">📊 Proporcional</option>
         </select></div>
+      <div class="fg" style="margin:0;"><label>Prioridad</label>
+        <select id="s-safe" onchange="setSetting('safeMode',this.value==='1')">
+          <option value="1">🛟 Seguridad: juntar primero los mínimos del mes</option>
+          <option value="0">💸 Ahorro: extra apenas se pueda</option>
+        </select></div>
       <div class="fg" style="margin:0;"><label>Compras nuevas / mes</label><input class="num" id="s-newp" inputmode="numeric" style="width:130px" oninput="fmtInput(this)" onchange="setSetting('newPurchases',parseNum(this.value))"></div>
       <div class="fg" style="margin:0;"><label>…con la tarjeta</label><select id="s-newpcard" onchange="setSetting('newPurchasesCard',this.value||null)"></select></div>
     </div>
@@ -312,6 +317,7 @@ table.t tfoot td{background:var(--surface2);font-weight:700;}
       <div class="fg" style="margin:0"><label>Fecha del pago</label><input type="date" id="pay-date"></div>
       <div class="spacer"></div>
       <button class="btn sm blue" onclick="fillPayFromPlan()">⚡ Cargar lo de esta semana</button>
+      <button class="btn sm" onclick="fillPayFromPlan(false,true)">🧯 Solo lo obligatorio</button>
       <button class="btn sm" onclick="fillAllMins()">Todos los mínimos</button>
       <button class="btn sm" onclick="fillPay({})">✕ Limpiar</button>
     </div>
@@ -394,7 +400,7 @@ const monthLabel = (offset) => { const d=new Date(); d.setDate(1); d.setMonth(d.
 let state = null;
 
 function emptyState(){ return {version:2, settings:defaultSettings(), cards:[], payments:[]}; }
-function defaultSettings(){ return {weeklyBudget:DEFAULT_WEEKLY, payday:5, strategy:'auto', reserve:0, newPurchases:0, newPurchasesCard:null}; }
+function defaultSettings(){ return {weeklyBudget:DEFAULT_WEEKLY, payday:5, strategy:'auto', reserve:0, newPurchases:0, newPurchasesCard:null, safeMode:true}; }
 
 function normalize(s){
   s = s || {};
@@ -652,7 +658,7 @@ function effectiveStrategy(weekly){
 // 2) se aparta la plata necesaria para los mínimos que vienen (no se puede pagar el
 //    mínimo de un extracto antes de que cierre); 3) el resto va como extra según estrategia.
 // ═══════════════════════════════════════════════════════════
-function weeklyPlan(showWeeks=6){
+function weeklyPlan(showWeeks=6, opts={}){
   const S = state.settings, W = S.weeklyBudget||0;
   const strat = effectiveStrategy();
   const t0 = today0();
@@ -706,12 +712,17 @@ function weeklyPlan(showWeeks=6){
     // cuánto hace falta tener ahora para llegar a todos los mínimos que vienen
     let req = 0, cum = 0;
     for(const e of open){ cum += e.amount; const futurePays = pays.filter(p=>p>date && p<=e.due).length; req = Math.max(req, cum - W*futurePays); }
+    // modo seguro: antes de poner extra, juntar todos los mínimos de las próximas ~5 semanas
+    // (extractos ya emitidos o que cierran en las próximas 2 semanas)
+    if(S.safeMode){ const lim = addDays(date, 14); req = Math.max(req, open.filter(e=>e.issued || e.close<=lim).reduce((s,e)=>s+e.amount,0)); }
     let paidMins = 0;
     const payEv = e => { const p = payTo(e.id, e.amount, 'min', e); e.amount -= p; paidMins += p; };
     const issued = open.filter(e=>e.issued);
     // urgentes: vencidos o que vencen antes del próximo cobro
     const urgent = issued.filter(e=>e.due<nextPay);
     const urgentTotal = urgent.reduce((s,e)=>s+e.amount,0);
+    const mustItems = {}; urgent.forEach(e=>{ mustItems[e.id] = (mustItems[e.id]||0) + e.amount; });
+    if(opts.minOnly) avail = urgentTotal + 1; // solo lo obligatorio, sin importar el presupuesto
     if(avail+0.5 >= urgentTotal){
       urgent.forEach(payEv);
     } else {
@@ -724,6 +735,10 @@ function weeklyPlan(showWeeks=6){
       const rest = groups.filter(g=>!g.done).map(g=>({...g, left:g.evs.reduce((s,e)=>s+e.amount,0)})).sort((a,b)=>a.left-b.left);
       for(const g of rest){ if(avail<=0.5) break; g.evs.sort((a,b)=>a.due-b.due).forEach(payEv); }
     }
+    if(opts.minOnly){
+      rows.push({date, label, items, reserve:0, inflow, totalPaid: items.reduce((s,i)=>s+i.amt,0), shortReq:0, mustPay:urgentTotal, mustItems});
+      reserve = 0; return;
+    }
     issued.filter(e=>e.due>=nextPay && e.amount>0.5).forEach(payEv);
     // ¿quedó algún mínimo sin cubrir que vence antes del próximo cobro?
     open.filter(e=>e.issued && e.amount>0.5 && e.due<nextPay && !e.warned).forEach(e=>{ e.warned=true; warnings.push({date, id:e.id, due:e.due, amount:e.amount}); });
@@ -731,11 +746,11 @@ function weeklyPlan(showWeeks=6){
     avail -= res; reserve = res;
     if(avail>0.5) distributeExtra(strat, cs, bal, avail, (id,p)=>{ payTo(id,p,'extra',null); });
     if(avail>0.5){ reserve += avail; }
-    rows.push({date, label, items, reserve, inflow, totalPaid: items.reduce((s,i)=>s+i.amt,0), shortReq: Math.max(0, req - paidMins - res)});
+    rows.push({date, label, items, reserve, inflow, totalPaid: items.reduce((s,i)=>s+i.amt,0), shortReq: Math.max(0, req - paidMins - res), mustPay:urgentTotal, mustItems});
   };
   // Hoy: si hay mínimos que vencen antes del primer cobro, se usa lo apartado
   const urgentBeforeFirst = events.some(e=>e.issued && e.amount>0.5 && e.due<first);
-  if(first>t0 && (urgentBeforeFirst || reserve>0)) process(t0, first, 0, 'Hoy');
+  if(first>t0 && (urgentBeforeFirst || reserve>0 || opts.minOnly)) process(t0, first, 0, 'Hoy');
   pays.forEach((d,k)=>process(d, pays[k+1]||addDays(d,7), W, null));
   const shown = rows.slice(0, showWeeks + (rows[0]?.label==='Hoy'?1:0));
   const lastShown = shown.length ? shown[shown.length-1].date : t0;
@@ -927,20 +942,42 @@ function fillSemanalControls(){
   document.getElementById('s-payday').value = S.payday;
   const r = document.getElementById('s-reserve'); if(document.activeElement!==r) r.value = S.reserve?fmtN(S.reserve):'';
   document.getElementById('s-strat').value = S.strategy;
+  document.getElementById('s-safe').value = S.safeMode ? '1' : '0';
   const np = document.getElementById('s-newp'); if(document.activeElement!==np) np.value = S.newPurchases?fmtN(S.newPurchases):'';
   document.getElementById('s-newpcard').innerHTML = `<option value="">—</option>` + activeCards().map(c=>`<option value="${c.id}" ${S.newPurchasesCard===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
 }
 let _lastPlan = null;
+let semMode = 'budget';
+function setSemMode(m){ semMode = m; renderSemanal(); }
 function renderSemanal(){
   fillSemanalControls();
   const el = document.getElementById('semanal-content');
   if(!ensureCards(el)) return;
   if(!(state.settings.weeklyBudget>0)){ el.innerHTML = `<div class="empty"><div class="ic">💰</div><p>Ingresá tu presupuesto semanal arriba.</p></div>`; return; }
-  const plan = weeklyPlan(6); _lastPlan = plan;
+  const plan = weeklyPlan(6, {minOnly: semMode==='min'}); _lastPlan = plan;
+  // el "obligatorio" de cada semana sale siempre del escenario de pagar solo lo que vence
+  const planMin = semMode==='min' ? plan : weeklyPlan(6, {minOnly:true});
+  const mustBy = {}; planMin.rows.forEach(r=>{ mustBy[(r.label?'H':'')+ymd(r.date)] = r.mustPay; });
+  const mustOf = r => mustBy[(r.label?'H':'')+ymd(r.date)] ?? r.mustPay;
+  // si el plan con presupuesto no tiene fila "Hoy" pero hay algo obligatorio hoy, se agrega
+  if(semMode!=='min' && planMin.rows[0]?.label && !plan.rows[0]?.label && planMin.rows[0].mustPay>0.5) plan.rows.unshift({...planMin.rows[0], items:[], totalPaid:0, reserve:0, inflow:0});
   const cmp = compareStrategies(state.settings.weeklyBudget);
   const C = id => cardById(id);
   const nm = id => `<span class="cdot" style="background:${esc(C(id).color)}"></span>${esc(C(id).name)}`;
   let html = '';
+  html += `<div class="row no-print" style="margin-bottom:12px;gap:6px">
+    <button class="btn ${semMode==='budget'?'primary':''}" onclick="setSemMode('budget')">📅 Con mi presupuesto (${fmt(state.settings.weeklyBudget)}/sem)</button>
+    <button class="btn ${semMode==='min'?'primary':''}" onclick="setSemMode('min')">🧯 Solo lo obligatorio (mínimo de cada semana)</button>
+  </div>`;
+  // resumen semana a semana
+  html += `<div class="sub-title" style="margin-top:0">Semana a semana</div>
+  <div class="tw" style="margin-bottom:14px"><table class="t"><thead><tr><th>Cobro</th><th class="n">Obligatorio<br><span style="font-weight:400;text-transform:none">para no atrasar ninguna</span></th>${semMode==='budget'?'<th class="n">Pagás según el plan</th><th class="n">…de eso, extra</th><th class="n">Apartás</th>':''}<th>Tarjetas</th></tr></thead><tbody>
+  ${plan.rows.map(r=>{ const ex=r.items.filter(i=>i.kind==='extra').reduce((s,i)=>s+i.amt,0);
+    const cards=[...new Set(r.items.map(i=>i.id))].map(id=>esc(C(id).name)).join(', ')||'—';
+    return `<tr><td><b>${r.label?'Hoy '+dm(r.date):wdm(r.date)}</b></td><td class="n ${mustOf(r)>0.5?'red':''}"><b>${fmt(mustOf(r))}</b></td>${semMode==='budget'?`<td class="n">${fmt(r.totalPaid)}</td><td class="n green">${fmt(ex)}</td><td class="n">${fmt(r.reserve)}</td>`:''}<td class="small">${cards}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <p class="small muted" style="margin:-8px 0 14px;line-height:1.5"><b>Obligatorio</b> = los mínimos que vencen antes de tu próximo cobro (y los ya vencidos). Si una semana no tenés el presupuesto completo, <b>pagá al menos eso</b> y registralo: el plan se reacomoda. ${semMode==='budget'?'“Apartás” es plata que guardás para mínimos de extractos que todavía no cerraron.':'En este modo no hay extra: es el piso absoluto de cada semana.'}</p>`;
+  if(semMode==='min') html += `<div class="info">Modo <b>solo lo obligatorio</b>: cada semana pagás únicamente los mínimos que vencen antes del cobro siguiente. Así no se atrasa ninguna, pero la deuda baja muy poco. Usalo para las semanas en que no llegás al presupuesto.</div>`;
   html += `<div class="info">Estrategia: <b>${SNAMES[plan.strat]}</b>${state.settings.strategy==='auto'?' (elegida automáticamente: es la que menos te cuesta)':''}. Con ${fmt(state.settings.weeklyBudget)} por semana (≈ ${fmt(monthlyBudget())} al mes) quedás sin deudas en <b>${cmp.best.neverEnds?'— (no alcanza)':cmp.best.months+' meses'}</b>.</div>`;
   const overdue = activeCards().map(c=>({c,cy:cycleInfo(c)})).filter(x=>x.cy&&x.cy.overdue);
   if(overdue.length) html += `<div class="bad">⚠️ <b>Mínimos vencidos sin pago registrado:</b> ${overdue.map(x=>`${esc(x.c.name)} (vencía ${dm(x.cy.due)}, falta ${fmt(x.cy.pending)})`).join(' · ')}. Si ya los pagaste, registralos en <b>Registrar pagos</b> con la fecha real y el plan se corrige.</div>`;
@@ -966,12 +1003,12 @@ function renderSemanal(){
     const items = r.items.slice().sort((a,b)=> (a.kind===b.kind?0:a.kind==='min'?-1:1) || ((a.due||0)-(b.due||0)));
     html += `<div class="week ${isNow?'now':''}">
       <div class="week-h"><span class="d">${r.label?'📍 Hoy ('+dm(r.date)+')':(isNow?'📍 ':'')+'Cobro '+wdm(r.date)}</span>
-        <span class="small muted">${r.label?'con la plata disponible hoy ('+fmt(state.settings.reserve||0)+')':'Entra '+fmt(r.inflow)} · pagás <b class="mono">${fmt(r.totalPaid)}</b>${r.reserve>0.5?` · apartás <b class="mono">${fmt(r.reserve)}</b>`:''}</span>
+        <span class="small muted"><span class="tag ${mustOf(r)>0.5?'late':'min'}">Obligatorio ${fmt(mustOf(r))}</span> ${semMode==='min'?'':(r.label?'con la plata disponible hoy ('+fmt(state.settings.reserve||0)+')':'Entra '+fmt(r.inflow))} · pagás <b class="mono">${fmt(r.totalPaid)}</b>${r.reserve>0.5?` · apartás <b class="mono">${fmt(r.reserve)}</b>`:''}</span>
         ${(isNow && r.items.length) || (i===1 && !plan.rows[0].items.length && r.items.length)?`<button class="btn sm green no-print" onclick="openPay(null,true)">Registrar estos pagos</button>`:''}
       </div>
       <div class="week-b">
         ${items.length?items.map(it=>`<div class="wi">${nm(it.id)}
-          ${it.kind==='min'?`<span class="tag ${it.late?'late':'min'}">${it.late?'Mínimo ATRASADO · vencía':'Mínimo · vence'} ${dm(it.due)}</span>${it.est?'<span class="tag est">estimado</span>':''}${it.pun>1?`<span class="small muted">punitorio ≈ ${fmt(it.pun)}</span>`:''}`:'<span class="tag extra">Extra</span>'}
+          ${it.kind==='min'?`<span class="tag ${it.late?'late':'min'}">${it.late?'Mínimo ATRASADO · vencía':'Mínimo · vence'} ${dm(it.due)}</span>${it.est?'<span class="tag est">estimado</span>':''}${it.pun>1?`<span class="small muted">punitorio ≈ ${fmt(it.pun)}</span>`:''}`:`<span class="tag extra">Extra · prioridad #1 de la estrategia</span>`}
           <span class="amt">${fmt(it.amt)}</span></div>`).join(''):(r.label?'<div class="wi muted">No cargaste plata disponible hoy. Si tenés, ponela arriba en “Plata disponible hoy”.</div>':'<div class="wi muted">Nada para pagar esta semana.</div>')}
         ${r.reserve>0.5?`<div class="wi"><span class="tag res">Apartar</span><span class="muted small">para los mínimos de los próximos cierres (no se pueden pagar antes de que cierre el extracto)</span><span class="amt">${fmt(r.reserve)}</span></div>`:''}
       </div></div>`;
@@ -1236,34 +1273,59 @@ function saveStmt(){
 let payVals = {};
 function openPay(cardId, fromPlan){
   $('pay-date').value = ymd(today0());
-  payVals = {}; $('pay-info').style.display='none';
+  payVals = {}; payKinds = {}; $('pay-info').style.display='none';
   if(fromPlan) { fillPayFromPlan(true); }
   else if(cardId){ const cy = cycleInfo(cardById(cardId)); payVals[cardId] = cy ? Math.round(cy.pending) : 0; renderPayRows(); }
   else renderPayRows();
   setNum('pay-reserve', state.settings.reserve);
   openOv('ov-pay');
 }
-function fillPayFromPlan(silent){
+let payKinds = {};
+function fillPayFromPlan(silent, mustOnly){
   const plan = weeklyPlan(2); const r = plan.rows.find(x=>x.items.length) || plan.rows[0];
-  payVals = {}; if(r) r.items.forEach(it=>payVals[it.id]=(payVals[it.id]||0)+Math.round(it.amt));
+  payVals = {}; payKinds = {};
+  if(mustOnly){
+    const pm = weeklyPlan(8, {minOnly:true});
+    const upto = pm.rows.findIndex(x=>!x.label); // Hoy (si hay) + primer cobro
+    const cur = pm.rows.slice(0, upto+1);
+    let total = 0;
+    cur.forEach(x=>x.items.forEach(it=>{ payVals[it.id]=(payVals[it.id]||0)+Math.round(it.amt); payKinds[it.id]= it.late?'obligatorio · atrasado':'obligatorio · vence '+dm(it.due); total+=it.amt; }));
+    renderPayRows();
+    const nxt = pm.rows.slice(upto+1).find(x=>x.mustPay>0.5);
+    const info=$('pay-info'); info.style.display='block';
+    info.innerHTML = total>0.5
+      ? `<b>Lo obligatorio de esta semana: ${fmt(total)}</b>. Son los mínimos vencidos y los que vencen antes del cobro siguiente. Es lo menos que podés pagar sin que ninguna tarjeta quede atrasada.${nxt?` El próximo obligatorio es ${fmt(nxt.mustPay)} con el cobro del ${wdm(nxt.date)}.`:''}`
+      : `<b>Esta semana no vence ningún mínimo</b>: aunque no pagues nada, ninguna tarjeta se atrasa.${nxt?` El próximo obligatorio es <b>${fmt(nxt.mustPay)}</b> con el cobro del ${wdm(nxt.date)}, así que conviene ir juntando.`:''}`;
+    setNum('pay-reserve', state.settings.reserve||0);
+    if(!silent) toast('🧯 Cargado lo obligatorio'); return;
+  } else if(r) r.items.forEach(it=>{
+    payVals[it.id]=(payVals[it.id]||0)+Math.round(it.amt);
+    const lbl = it.kind==='min' ? (it.late?'mínimo atrasado':'mínimo, vence '+dm(it.due)) : 'extra (prioridad de la estrategia)';
+    payKinds[it.id] = payKinds[it.id] ? payKinds[it.id]+' + '+lbl : lbl;
+  });
   renderPayRows();
   if(r) setNum('pay-reserve', Math.round(r.reserve));
   if(r){
     const pend = activeCards().reduce((s,c)=>{const cy=cycleInfo(c);return s+(cy?cy.pending:0);},0);
     const paid = r.items.reduce((s,i)=>s+i.amt,0);
     const info = $('pay-info'); info.style.display='block';
-    info.innerHTML = `Esto es lo que toca con el cobro del <b>${wdm(r.date)}</b> (${fmt(r.inflow||state.settings.weeklyBudget)} por semana). `+
+    const ex = r.items.filter(i=>i.kind==='extra').reduce((s,i)=>s+i.amt,0);
+    info.innerHTML = `Cobro del <b>${r.label?'hoy':wdm(r.date)}</b>: <b>obligatorio ${fmt(r.mustPay)}</b> (mínimos que vencen antes del próximo cobro)`+
+      (ex>0.5 ? ` + <b>extra ${fmt(ex)}</b>. El extra va todo junto a la tarjeta que más cuesta, hasta cancelarla: así se pagan menos intereses que repartiéndolo.` : '.')+
+      (r.reserve>0.5 ? ` Además apartás ${fmt(r.reserve)} para los mínimos que vienen.` : '')+' ';
+    info.innerHTML += 
       (pend>paid+1 ? `Los mínimos pendientes suman <b>${fmt(pend)}</b>: lo que no entra acá queda para los cobros siguientes (mirá <b>Plan semanal</b>). Si ya pagaste alguno, registralo primero con su fecha. Si tenés más plata ahora, usá “Todos los mínimos”.` : 'Con esto quedan cubiertos los mínimos pendientes.');
   }
   if(!silent) toast('⚡ Cargado el plan de esta semana');
 }
-function fillPay(v){ payVals = v; $('pay-info').style.display='none'; renderPayRows(); }
-function fillAllMins(){ payVals = {}; activeCards().forEach(c=>{ const cy=cycleInfo(c); if(cy&&cy.pending>0.5) payVals[c.id]=Math.round(cy.pending); }); $('pay-info').style.display='none'; renderPayRows(); }
+function fillPay(v){ payVals = v; payKinds = {}; $('pay-info').style.display='none'; renderPayRows(); }
+function fillAllMins(){ payVals = {}; payKinds = {}; activeCards().forEach(c=>{ const cy=cycleInfo(c); if(cy&&cy.pending>0.5) payVals[c.id]=Math.round(cy.pending); }); $('pay-info').style.display='none'; renderPayRows(); }
 function renderPayRows(){
   $('pay-rows').innerHTML = activeCards().map(c=>{ const cy=cycleInfo(c);
     return `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--border);">
       <div style="flex:1;min-width:160px"><div style="font-weight:600"><span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}</div>
-      <div class="small muted">Saldo ${fmt(debtG(c))}${cy?` · falta mínimo ${fmt(cy.pending)} (vence ${dm(cy.due)})`:''}</div></div>
+      <div class="small muted">Saldo ${fmt(debtG(c))}${cy?` · falta mínimo ${fmt(cy.pending)} (vence ${dm(cy.due)})`:''}</div>
+      ${payKinds[c.id]&&payVals[c.id]?`<div class="small"><span class="tag ${/extra/.test(payKinds[c.id])?'extra':/atrasado/.test(payKinds[c.id])?'late':'min'}">${esc(payKinds[c.id])}</span></div>`:''}</div>
       ${cy&&cy.pending>0.5?`<button class="btn sm" onclick="payVals['${c.id}']=${Math.round(cy.pending)};renderPayRows()">Mín</button>`:''}
       <input class="num" style="width:150px" inputmode="numeric" value="${payVals[c.id]?fmtN(payVals[c.id]):''}" placeholder="0" oninput="fmtInput(this);payVals['${c.id}']=parseNum(this.value)||0;updPayTotal()">
     </div>`; }).join('');
